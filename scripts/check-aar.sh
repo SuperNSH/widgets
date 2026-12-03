@@ -1,10 +1,7 @@
 #!/bin/bash
-# Rebuilds the Android AAR and checks the committed one matches its sources: the same files, the same
-# resources, R.txt and manifest byte for byte, and the same classes (class bytes vary with the JDK).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 AAR=$ROOT/android/nsh-widgets.aar
-# Class bytes vary with the JDK, so a hash of the sources the AAR was built from stands in for them.
 if [ "$("$ROOT/scripts/aar-sources.sh")" != "$(cat "$AAR.sources")" ]; then
   echo "android/nsh-widgets.aar is stale: its sources changed since it was built. Run scripts/build-aar.sh."; exit 1
 fi

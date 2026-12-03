@@ -8,9 +8,7 @@ repository = "https://github.com/SuperNSH/widgets"
 authors = ["hmziqrs"]
 build = "build.rs"
 readme = "README.md"
-# crates.io finds NSH modules by this keyword.
 keywords = ["nshm", "nsh", "widgets", "widgetkit", "android"]
-# The crate is the repo root (NSH installs an nshm from a repo's root); ship only what builds it.
 include = ["Cargo.toml", "build.rs", "src/**", "swift/**", "android/**", "nsh.json", "packages/nsh-widgets/src/**", "README.md", "LICENSE"]
 
 [lib]
@@ -29,8 +27,6 @@ ndk-context = "0.1"
 [dev-dependencies]
 tempfile = "3"
 
-# The renderer, its layouts and icons, and the button receiver (declared in the AAR's own manifest).
-# The app's per-kind providers come from the AAR `nsh-widgets build` writes for the app.
 [package.metadata.nsh.android]
 libraries = ["android/nsh-widgets.aar"]
 

@@ -1,12 +1,3 @@
-//! The files the app and its widgets share, under `<root>/nsh/widgets/`:
-//!
-//! - `<kind>/snapshot.json`: the widget's UI tree (Widget Tree IR v1), written by the app.
-//! - `<kind>/data.json`: `{"schema":1,"data":{..}}`, written by the app and by widget buttons.
-//! - `actions.jsonl`: one event per widget button press, appended by the widget, drained by the app.
-//!
-//! Every write goes to a temporary file first and is renamed into place, so a widget never reads half
-//! a file. The renderers in Swift and Java read and write the same layout.
-
 use std::{
     fs,
     io::Write as _,
@@ -18,27 +9,21 @@ use serde_json::{Map, Value, json};
 
 use crate::WidgetError;
 
-/// The schema of `data.json`'s envelope.
 pub const DATA_SCHEMA: u64 = 1;
-/// The Widget Tree IR version `snapshot.json` holds.
 pub const IR_VERSION: u64 = 1;
 
-/// The shared files of one app's widgets.
 #[derive(Debug, Clone)]
 pub struct Store {
     base: PathBuf,
 }
 
 impl Store {
-    /// The store under `root` (the App Group container on Apple platforms, the app's files directory
-    /// on Android).
     pub fn new(root: impl AsRef<Path>) -> Self {
         Store {
             base: root.as_ref().join("nsh").join("widgets"),
         }
     }
 
-    /// `<root>/nsh/widgets`.
     pub fn base(&self) -> &Path {
         &self.base
     }
@@ -48,13 +33,11 @@ impl Store {
         Ok(self.base.join(kind))
     }
 
-    /// Writes `kind`'s UI tree. It must be a Widget Tree IR v1 document: `{"v":1,"root":{..}}`.
     pub fn set_ui(&self, kind: &str, snapshot: &Value) -> Result<(), WidgetError> {
         check_snapshot(snapshot)?;
         write_atomic(&self.dir(kind)?, "snapshot.json", snapshot.to_string().as_bytes())
     }
 
-    /// Replaces `kind`'s data with `data`, a JSON object.
     pub fn set_data(&self, kind: &str, data: &Value) -> Result<(), WidgetError> {
         if !data.is_object() {
             return Err(WidgetError::InvalidJson("widget data must be a JSON object".into()));
@@ -63,8 +46,6 @@ impl Store {
         write_atomic(&self.dir(kind)?, "data.json", envelope.to_string().as_bytes())
     }
 
-    /// Merges `patch`'s top-level keys into `kind`'s data and returns the result. Keys the widget
-    /// changed and the patch does not name keep the widget's value.
     pub fn update_data(&self, kind: &str, patch: &Value) -> Result<Value, WidgetError> {
         let Value::Object(patch) = patch else {
             return Err(WidgetError::InvalidJson(
@@ -80,7 +61,6 @@ impl Store {
         Ok(data)
     }
 
-    /// `kind`'s data, or `{}` before anything wrote it.
     pub fn data(&self, kind: &str) -> Result<Value, WidgetError> {
         self.data_map(kind).map(Value::Object)
     }
@@ -101,7 +81,6 @@ impl Store {
             .unwrap_or_default())
     }
 
-    /// `kind`'s UI tree, when the app wrote one.
     pub fn snapshot(&self, kind: &str) -> Result<Option<Value>, WidgetError> {
         let path = self.dir(kind)?.join("snapshot.json");
         match fs::read_to_string(&path) {
@@ -113,8 +92,6 @@ impl Store {
         }
     }
 
-    /// Takes every queued button event, oldest first. Each is returned once: the inbox is moved aside
-    /// before it is read, so a press that lands meanwhile starts a new inbox.
     pub fn take_actions(&self) -> Result<Vec<Value>, WidgetError> {
         let inbox = self.base.join("actions.jsonl");
         let taking = self.base.join("actions.jsonl.taking");
@@ -122,7 +99,7 @@ impl Store {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound && !taking.exists() => return Ok(Vec::new()),
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(io(&inbox, e)),
-            Err(_) => {} // a previous take stopped after the rename: finish it
+            Err(_) => {}
         }
         let text = fs::read_to_string(&taking).map_err(|e| io(&taking, e))?;
         let events = text
@@ -134,8 +111,6 @@ impl Store {
         Ok(events)
     }
 
-    /// Runs one button action on `kind`'s data, as the widget renderers do, and queues its event.
-    /// Returns the new data. Used by hosts without a widget process of their own, and by tests.
     pub fn apply(&self, kind: &str, action: &str) -> Result<Value, WidgetError> {
         let (verb, key) = parse_action(action)?;
         let mut data = self.data_map(kind)?;
@@ -167,7 +142,6 @@ impl Store {
         writeln!(file, "{line}").map_err(|e| io(&path, e))
     }
 
-    /// Changes whenever `kind`'s data.json is rewritten: its modification time in nanoseconds, or 0.
     pub fn change_token(&self, kind: &str) -> u128 {
         let Ok(dir) = self.dir(kind) else { return 0 };
         fs::metadata(dir.join("data.json"))
@@ -191,7 +165,6 @@ fn write_atomic(dir: &Path, name: &str, bytes: &[u8]) -> Result<(), WidgetError>
     fs::rename(&tmp, &path).map_err(|e| io(&path, e))
 }
 
-/// A widget kind: a letter, then letters, digits, `_` or `-`. It names a directory and a WidgetKit kind.
 pub fn check_kind(kind: &str) -> Result<(), WidgetError> {
     let mut chars = kind.chars();
     let ok = chars.next().is_some_and(|c| c.is_ascii_alphabetic())
@@ -204,7 +177,6 @@ pub fn check_kind(kind: &str) -> Result<(), WidgetError> {
     }
 }
 
-/// Splits a button action of the vocabulary every renderer runs alone: `inc:key`, `dec:key`, `toggle:key`.
 pub fn parse_action(action: &str) -> Result<(&str, &str), WidgetError> {
     let invalid = || WidgetError::InvalidAction(action.to_owned());
     let (verb, key) = action.split_once(':').ok_or_else(invalid)?;
@@ -216,12 +188,10 @@ pub fn parse_action(action: &str) -> Result<(&str, &str), WidgetError> {
     }
 }
 
-/// The node types IR v1 has. A renderer draws an unknown type as nothing.
 pub const NODE_TYPES: &[&str] = &[
     "col", "row", "text", "button", "spacer", "progress", "bars", "icon", "timer", "clock", "toggle", "rotate", "list",
 ];
 
-/// Checks a snapshot's envelope and that every node has a known type.
 pub fn check_snapshot(snapshot: &Value) -> Result<(), WidgetError> {
     let invalid = |why: String| WidgetError::InvalidJson(format!("snapshot: {why}"));
     if snapshot.get("v").and_then(Value::as_u64) != Some(IR_VERSION) {

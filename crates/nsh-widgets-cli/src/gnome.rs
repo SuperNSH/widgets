@@ -1,12 +1,7 @@
-//! `nsh-widgets gnome`: a GNOME Shell extension for one kind. GNOME has no desktop widgets, so the kind
-//! sits in the top bar (its `accessory` tree) and opens as a popup (its `root` tree).
-
 use serde_json::json;
 
 use crate::{Args, host};
 
-/// The versions it has been run on (docs/status.md). GNOME 45 moved extensions to ES modules, which this
-/// one is, and GNOME turns an extension off on a version it does not list.
 const SHELL_VERSIONS: &[&str] = &["45", "46", "47", "48", "49", "50", "51"];
 
 pub fn write(args: &Args) -> anyhow::Result<()> {

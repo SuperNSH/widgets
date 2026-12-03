@@ -1,6 +1,3 @@
-// The nsh-widgets renderer for KDE Plasma: draws one Widget Tree IR v1 node and, through Loaders of
-// this same file, its children. It knows nothing about any one widget, like the SwiftUI and RemoteViews
-// renderers; `run` is how a pressed button reaches `nsh-widgets apply`.
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
 
@@ -25,7 +22,6 @@ Item {
     visible: !hidden
     implicitWidth: hidden || !body.item ? 0 : body.item.implicitWidth
     implicitHeight: hidden || !body.item ? 0 : body.item.implicitHeight
-    // A row with a spacer stretches, as SwiftUI's HStack with a Spacer does.
     readonly property bool hasSpacer: !!(n.children && n.children.some(function (c) { return c.t === "spacer" }))
     Layout.fillWidth: !hidden && (n.t === "col" || (n.t === "row" && hasSpacer) || n.t === "progress" || n.t === "bars" || n.t === "list"
         || n.t === "rotate" || (n.t === "spacer" && inRow) || (n.t === "toggle"))
@@ -106,7 +102,6 @@ Item {
                         onLoaded: item.now = Qt.binding(function () { return node.now })
                     }
                 }
-                // A row without a spacer keeps its children at the start when it is wider than they are.
                 Item {
                     visible: node.n.t === "row" && !node.hasSpacer
                     Layout.fillWidth: visible
@@ -234,10 +229,8 @@ Item {
     Component {
         id: list
         ListView {
-            // Plasma scrolls the list, as Android does, through the first `max` items.
             clip: true
             spacing: node.st.gap || 0
-            // A list must not force the widget to grow to all its items: it fills what is left and scrolls.
             implicitHeight: Math.min(contentHeight, 110)
             implicitWidth: 40
             model: (node.vals[node.n.key] || []).slice(0, node.n.max || 8)

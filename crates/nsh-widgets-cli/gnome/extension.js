@@ -1,6 +1,3 @@
-// A GNOME Shell top-bar widget for one nsh-widgets kind, written by `nsh-widgets gnome`: the kind's
-// `accessory` tree in the bar and its `root` tree in the popup. The renderer is generic, as the others
-// are. It reads through `nsh-widgets show --format ir` and presses through `nsh-widgets apply`.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -50,7 +47,6 @@ export default class NshWidgetExtension extends Extension {
         spawn(this._config.command, this._cancel, ['show', this._config.kind, ...this._config.source, '--format', 'ir'], out => {
             let s;
             try { s = JSON.parse(out); } catch { s = null; }
-            // Rebuild only for a real change, so a scrolled list keeps its place.
             const key = s ? JSON.stringify([s.snapshot, s.data]) : '';
             if (key === this._last) return;
             this._last = key;
@@ -79,7 +75,6 @@ export default class NshWidgetExtension extends Extension {
             return;
         }
         const {root, accessory} = s.snapshot, run = a => this._run(a);
-        // The top bar is dark in both colour schemes.
         const bar = new Renderer(s.data, true, 'inline', run);
         this._bar.set_child(accessory ? bar.build(accessory) : new St.Label({text: this.metadata.name}));
         const dark = this._settings.get_string('color-scheme') === 'prefer-dark';

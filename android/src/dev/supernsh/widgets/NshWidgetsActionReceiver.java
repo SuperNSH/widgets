@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Not exported: runs a widget button's action (inc:key, dec:key, toggle:key) on data.json, in the app's process. */
 public class NshWidgetsActionReceiver extends BroadcastReceiver {
     static final String ACTION = "dev.supernsh.widgets.ACTION";
 

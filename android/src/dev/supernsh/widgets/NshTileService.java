@@ -6,11 +6,6 @@ import android.os.Bundle;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
-/**
- * A Quick Settings tile: Android's counterpart of an iOS control (widgets.json "controls"). Android
- * names a tile by its service class, so the library ships numbered slots and the app's manifest gives
- * each control one, with its data kind, key or action as meta-data.
- */
 public class NshTileService extends TileService {
     static final Class<?>[] SLOTS = {Slot1.class, Slot2.class, Slot3.class, Slot4.class, Slot5.class, Slot6.class, Slot7.class, Slot8.class};
 

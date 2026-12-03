@@ -1,6 +1,3 @@
-//! Android: the widget runs in the app's own process, so the store is in the app's files directory;
-//! `dev.supernsh.widgets.NshWidgets.update` redraws a kind's placed widgets.
-
 use jni::{
     JavaVM,
     objects::{JClass, JObject, JString, JValue},
@@ -35,7 +32,6 @@ pub(crate) fn root(_group: Option<String>) -> Result<String, WidgetError> {
 
 pub(crate) fn reload(kind: &str) -> Result<(), WidgetError> {
     with_env(|env, ctx| {
-        // App classes need the app's class loader: FindClass on a native thread sees only the system's.
         let loader = env
             .call_method(ctx, "getClassLoader", "()Ljava/lang/ClassLoader;", &[])?
             .l()?;
@@ -59,14 +55,12 @@ pub(crate) fn reload(kind: &str) -> Result<(), WidgetError> {
     })
 }
 
-/// The receiver rewrites data.json in this process, which the store's change token sees.
 pub(crate) fn observe(_group: Option<String>) {}
 
 pub(crate) fn change_count() -> i64 {
     0
 }
 
-/// Live Activities exist only on iOS.
 pub(crate) fn activity_start(_kind: &str, _data: &str) -> Result<(), WidgetError> {
     Err(WidgetError::Unsupported)
 }

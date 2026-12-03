@@ -1,16 +1,10 @@
-// Live Activities for nsh-widgets (iOS only), compiled into the extension when widgets.json lists
-// "activities". One generic activity type draws any kind: the lock-screen banner and the expanded
-// Dynamic Island draw the kind's `root` tree, the compact and minimal Dynamic Island its `accessory`
-// tree (a row's first child leads, the rest trail). Data comes from the activity's state, over data.json.
 #if os(iOS)
 import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// Must match the app's copy in the nsh-widgets crate's Bridge.swift: ActivityKit pairs them by name.
 struct NshActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
-        /// The activity's data, a JSON object, filled into the tree's {key} templates.
         var data: String
     }
     var kind: String
@@ -84,7 +78,6 @@ struct NshActivityWidget: Widget {
             let (lead, trail) = pieces(snap?.accessory ?? snap?.root)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    // The island's corners curve in: keep the tree clear of them.
                     ActivityTree(node: snap?.root, data: data, kind: kind, font: snap?.font)
                         .padding(.horizontal, 8)
                 }

@@ -1,13 +1,10 @@
 #!/usr/bin/env -S gjs
-// A desktop window for one nsh-widgets kind, written by `nsh-widgets window`: a layer-shell surface under the
-// windows on Wayland compositors that have the protocol (wlroots, KWin, COSMIC), a window kept below the
-// others on X11. It reads through `nsh-widgets show --format ir` and presses through `nsh-widgets apply`.
 imports.gi.versions.Gtk = '3.0';
 imports.gi.versions.Gdk = '3.0';
 const {Gdk, Gio, GLib, Gtk} = imports.gi;
 const System = imports.system;
 let Layer = null;
-try { Layer = imports.gi.GtkLayerShell; } catch (e) { /* X11 does not need it */ }
+try { Layer = imports.gi.GtkLayerShell; } catch (e) { }
 
 //@RENDERER@
 
@@ -17,7 +14,7 @@ const config = JSON.parse(imports.byteArray.toString(GLib.file_get_contents(`${h
 Gtk.init(null);
 const win = new Gtk.Window({title: `nsh-widgets ${config.kind}`, decorated: false, resizable: false, app_paintable: true, skip_taskbar_hint: true, skip_pager_hint: true, accept_focus: false});
 const visual = win.get_screen().get_rgba_visual();
-if (visual) win.set_visual(visual); // for the rounded corners
+if (visual) win.set_visual(visual);
 style(win, 'background: transparent;');
 const [vertical, horizontal] = config.anchor.split('-');
 const wayland = win.get_display().constructor.name.includes('Wayland');
@@ -66,7 +63,6 @@ function read() {
     spawn(config.command, cancel, ['show', config.kind, ...config.source, '--format', 'ir'], out => {
         let s;
         try { s = JSON.parse(out); } catch (e) { s = null; }
-        // Rebuild only for a real change, so a scrolled list keeps its place.
         const key = s ? JSON.stringify([s.snapshot, s.data]) : '';
         if (key === last) return;
         last = key;

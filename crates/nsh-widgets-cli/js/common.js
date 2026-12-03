@@ -1,5 +1,3 @@
-// What the JavaScript renderers share. `nsh-widgets gnome`, `cinnamon` and `window` paste this file and the
-// renderer into the scripts they write, under the scripts' own imports of Gio and GLib.
 const GLYPHS = {
     star: '★', bolt: '⚡', check: '✓', play: '▶', pause: '⏸', flame: '🔥', plus: '+', minus: '−', 'arrow-up': '↑',
     'arrow-down': '↓', heart: '♥', home: '⌂', person: '👤', bell: '🔔', clock: '🕒', calendar: '📅', cloud: '☁',
@@ -11,7 +9,7 @@ const num = (v, d) => (Number.isFinite(v) ? v : d);
 class Base {
     constructor(data, dark, family, run) {
         Object.assign(this, {data, dark, family, run});
-        this.ticks = []; // called every second with the time: timers, clocks and rotating children
+        this.ticks = [];
     }
 
     color(pair) {
@@ -35,7 +33,6 @@ function duration(ms) {
     return h > 0 ? `${h}:${p(m)}:${p(x)}` : `${m}:${p(x)}`;
 }
 
-/** Runs nsh-widgets with an argument list (never a shell) and hands over its output. */
 function spawn(command, cancel, args, done) {
     try {
         const p = Gio.Subprocess.new([command, ...args], Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
@@ -60,12 +57,10 @@ function openUri(uri) {
     }
 }
 
-/** The root with the frame every host gives it. */
 function framed(root) {
     const st = root.style ?? {};
     const base = st.bg || st.gradient ? {} : {bg: ['#ffffff', '#1c1c1e']};
     return {...root, style: {pad: [16, 16, 16, 16], ...base, ...st, radius: 12}};
 }
 
-/** What a kind the app has not published yet draws. */
 const EMPTY = {t: 'text', text: 'Open the app to set up this widget', style: {}};

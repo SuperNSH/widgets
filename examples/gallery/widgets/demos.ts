@@ -1,8 +1,6 @@
-// Capability demos: three widgets written once, drawn natively on iOS and Android. No platform code here.
 import { Bars, Clock, Col, ICONS, Icon, type IconName, List, Progress, Rotate, Row, Spacer, Text, Timer, Toggle } from "nsh-widgets/base";
 import { ActionButton, ButtonRow, Card, Header } from "nsh-widgets/kit";
 
-/** Progress, a bar chart, icons, a gradient banner, an animated number and a widget-side button. */
 export const dashboardWidget = () =>
   Col(
     "bg-surface p-4 gap-2 grow",
@@ -27,7 +25,6 @@ export const dashboardWidget = () =>
     ButtonRow([ActionButton("+1 day", "inc:streak", { size: "sm" }), ActionButton("−1", "dec:streak", { size: "sm", variant: "secondary" })]),
   );
 
-/** Text the system keeps moving with no app and no timeline work: a stopwatch, a countdown, a clock, rotating tips. */
 export const liveWidget = () =>
   Col(
     "bg-gradient-to-b from-slate-800 to-slate-950 p-4 gap-1 grow",
@@ -44,7 +41,6 @@ export const liveWidget = () =>
     ),
   );
 
-/** Switches bound to data.json: each press flips a value in the widget process, and the app sees it live. */
 export const tasksWidget = () =>
   Card(
     Header("TODAY'S TASKS", "tap to toggle"),
@@ -54,7 +50,6 @@ export const tasksWidget = () =>
     Spacer(),
   );
 
-/** A gradient card on the home screen, and a smaller tree for the iOS lock screen. */
 export const stepsWidget = () =>
   Col(
     "bg-gradient-to-br from-emerald-500 to-blue-600 dark:from-emerald-700 dark:to-blue-800 p-4 gap-1 grow",
@@ -68,7 +63,6 @@ export const stepsWidget = () =>
 export const stepsAccessory = () =>
   Row("gap-1 items-center", Icon("h-3", "bolt"), Text("text-sm font-semibold", "{steps}"), Text("text-xs circular:hidden", "steps"));
 
-/** Every icon of the shared set, on a gradient. */
 export const iconsWidget = () => {
   const row = (names: IconName[]) => Row("gap-3 items-center", ...names.map((n) => Icon("text-white h-5", n)));
   return Col(
@@ -80,7 +74,6 @@ export const iconsWidget = () => {
   );
 };
 
-/** A list: Android scrolls every event, iOS draws the first ones that fit. */
 export const agendaWidget = () =>
   Card(
     Header("AGENDA", "{count} events"),
@@ -92,7 +85,6 @@ export const agendaWidget = () =>
     ),
   );
 
-/** A configurable widget: the user picks a city; that city's object in the data lies over the rest. */
 export const weatherWidget = () =>
   Col(
     "bg-gradient-to-b from-blue-500 to-blue-700 dark:from-blue-800 dark:to-slate-900 p-4 gap-1 grow",
@@ -102,7 +94,6 @@ export const weatherWidget = () =>
     Text("text-sm text-blue-50", "{cond}"),
   );
 
-/** A Live Activity's trees: the banner and expanded island, and the compact island pieces. */
 export const orderActivity = () =>
   Col(
     "bg-gradient-to-r from-emerald-600 to-emerald-800 p-4 gap-2",

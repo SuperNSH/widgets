@@ -19,15 +19,9 @@ import java.util.Iterator;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/**
- * The nsh-widgets renderer for Android: builds RemoteViews from whatever Widget Tree IR v1 tree the app
- * wrote to snapshot.json, fills {key} templates from data.json, and redraws placed widgets. Each kind is
- * an {@link NshWidgetProvider} slot that the app's generated manifest names, with its kind as meta-data.
- */
 public final class NshWidgets {
     private NshWidgets() {}
 
-    /** The receiver meta-data that names a slot's kind. */
     static final String KIND_META = "dev.supernsh.widgets.kind";
 
     static File dir(Context c, String kind) { return new File(c.getFilesDir(), "nsh/widgets/" + kind); }
@@ -85,7 +79,6 @@ public final class NshWidgets {
         return out;
     }
 
-    /** Sets a colour that follows light and dark: both on Android 12+, the current one before. */
     static void pairColor(Context c, RemoteViews v, int id, String method, JSONArray pair) {
         if (pair == null || pair.length() != 2) return;
         int light = color(pair.optString(0)), dark = color(pair.optString(1));
@@ -101,7 +94,6 @@ public final class NshWidgets {
         box(c, v, id, style, true);
     }
 
-    /** Padding, background and radius. A container's gradient is drawn by layered(); other nodes fall back to its first colour. */
     static void box(Context c, RemoteViews v, int id, JSONObject style, boolean gradientFallback) {
         if (style == null) return;
         JSONArray pad = style.optJSONArray("pad");
@@ -122,10 +114,6 @@ public final class NshWidgets {
         return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    /**
-     * RemoteViews has no gradient drawable a widget can set from code, so the gradient is drawn into a
-     * small bitmap that an ImageView stretches behind the content. It follows dark mode at the next redraw.
-     */
     static android.graphics.Bitmap gradientBitmap(Context c, JSONObject grad) {
         int i = night(c) ? 1 : 0;
         JSONArray from = grad.optJSONArray("from"), to = grad.optJSONArray("to");
@@ -140,7 +128,6 @@ public final class NshWidgets {
         return bmp;
     }
 
-    /** Wraps `inner` in a layer that draws the style's gradient behind it, with the style's corner radius. */
     static RemoteViews layered(Context c, RemoteViews inner, JSONObject style, boolean fill) {
         JSONObject grad = style == null ? null : style.optJSONObject("gradient");
         if (grad == null) return inner;
@@ -154,7 +141,6 @@ public final class NshWidgets {
         return layer;
     }
 
-    /** Runs one action of the vocabulary (inc:key, dec:key, toggle:key) on `kind`'s data and queues its event. */
     static void apply(Context c, String kind, String action) {
         String[] p = action.split(":", 2);
         if (p.length != 2) return;
@@ -172,10 +158,8 @@ public final class NshWidgets {
         }
     }
 
-    /** The scrolling list views() attaches to the root (API 31+), set while a widget's tree is built. */
     static final ThreadLocal<Object> PENDING_LIST = new ThreadLocal<>();
 
-    /** A list item's data: the widget's data with the item's fields as item.field. */
     static JSONObject itemData(JSONObject data, JSONObject item) {
         JSONObject out = new JSONObject();
         try {
@@ -219,7 +203,6 @@ public final class NshWidgets {
         return PendingIntent.getBroadcast(c, req[0]++, run, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    /** The shared icon set: SF Symbols on Apple, these vector drawables here ("arrow-up" is nsh_widgets_icon_arrow_up). */
     static final String[] ICONS = {"star", "bolt", "check", "play", "pause", "flame", "plus", "minus", "arrow-up", "arrow-down",
         "heart", "home", "person", "bell", "clock", "calendar", "cloud", "sun", "moon", "drop", "music"};
 
@@ -253,7 +236,6 @@ public final class NshWidgets {
                 return new RemoteViews(pkg, res(c, "layout", inRow ? "nsh_widgets_hspacer" : "nsh_widgets_vspacer"));
             case "text":
             case "button": {
-                // One layout per weight: RemoteViews cannot set a typeface, but a layout can name the bundled font and weight.
                 String w = style == null ? "" : style.optString("weight", "regular");
                 if (!w.equals("medium") && !w.equals("semibold") && !w.equals("bold")) w = "regular";
                 String layout = (t.equals("button") ? "nsh_widgets_button_" : "nsh_widgets_text_") + w;
@@ -295,7 +277,6 @@ public final class NshWidgets {
                 return v;
             }
             case "bars": {
-                // Each bar is a FrameLayout whose padding sets its size, which works on every Android version.
                 RemoteViews row = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_row_bottom"));
                 int box = res(c, "id", "nsh_widgets_box");
                 JSONArray values = data.optJSONArray(node.optString("key"));
@@ -312,7 +293,6 @@ public final class NshWidgets {
                     if (Build.VERSION.SDK_INT >= 31) bar.setViewOutlinePreferredRadius(bid, 3, TypedValue.COMPLEX_UNIT_DIP);
                     row.addView(box, bar);
                 }
-                // Hold the chart's full height even when every value is small.
                 RemoteViews frame = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_gap"));
                 frame.setViewPadding(res(c, "id", "nsh_widgets_gap"), 0, px(c, h), 0, 0);
                 row.addView(box, frame);
@@ -354,7 +334,6 @@ public final class NshWidgets {
                 boolean on = data.optBoolean(node.optString("key"), false);
                 String label = fill(node.optString("text"), data);
                 if (Build.VERSION.SDK_INT >= 31) {
-                    // Android 12+: a real switch the launcher animates; the press runs toggle:key in our receiver.
                     RemoteViews v = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_toggle"));
                     int id = res(c, "id", "nsh_widgets_toggle");
                     v.setTextViewText(id, label);
@@ -363,7 +342,6 @@ public final class NshWidgets {
                     textStyle(c, v, id, style);
                     return v;
                 }
-                // Older Android: a pressable line with a check mark.
                 RemoteViews v = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_text_regular"));
                 int id = res(c, "id", "nsh_widgets_text");
                 v.setTextViewText(id, (on ? "\u2611 " : "\u2610 ") + label);
@@ -378,15 +356,12 @@ public final class NshWidgets {
                 int n = items == null || item == null ? 0 : items.length();
                 double gap = style == null ? 0 : style.optDouble("gap", 0);
                 if (Build.VERSION.SDK_INT >= 31 && PENDING_LIST.get() == null) {
-                    // A real, scrolling list. Android takes its adapter only on the widget's root views, so
-                    // views() attaches these items there; a widget gets one such list, later ones are static.
                     RemoteViews v = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_list"));
                     int id = res(c, "id", "nsh_widgets_list");
                     RemoteViews.RemoteCollectionItems.Builder b = new RemoteViews.RemoteCollectionItems.Builder();
                     for (int i = 0; i < n; i++) {
                         RemoteViews row = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_col"));
                         int box = res(c, "id", "nsh_widgets_box");
-                        // The list recycles rows by reapplying these actions: clear first, or rows keep old children.
                         row.removeAllViews(box);
                         row.addView(box, build(c, item, itemData(data, items.optJSONObject(i)), kind, false, req, family));
                         if (gap > 0) row.addView(box, gap(c, gap));
@@ -396,7 +371,6 @@ public final class NshWidgets {
                     if (style != null && style.has("height")) v.setViewLayoutHeight(id, (float) style.optDouble("height"), TypedValue.COMPLEX_UNIT_DIP);
                     return v;
                 }
-                // Older Android: the first `max` items, as on iOS.
                 RemoteViews v = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_col"));
                 int box = res(c, "id", "nsh_widgets_box");
                 for (int i = 0; i < Math.min(n, node.optInt("max", 8)); i++) {
@@ -406,7 +380,6 @@ public final class NshWidgets {
                 return v;
             }
             case "rotate": {
-                // ViewFlipper is one of the few views RemoteViews may animate: it slides between children on its own.
                 RemoteViews v = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_rotate"));
                 int id = res(c, "id", "nsh_widgets_rotate");
                 v.setInt(id, "setFlipInterval", (int) (node.optDouble("interval", 3) * 1000));
@@ -423,9 +396,7 @@ public final class NshWidgets {
         String pkg = c.getPackageName();
         RemoteViews root = new RemoteViews(pkg, res(c, "layout", "nsh_widgets_root"));
         int frameId = android.R.id.background, rootId = res(c, "id", "nsh_widgets_root_box"), bgId = res(c, "id", "nsh_widgets_root_bg");
-        // Updates reapply onto the existing views: clear the root so children are not reused or stacked.
         root.removeAllViews(rootId);
-        // Keep the launcher's rounded widget corners even after the tree sets the root's colour.
         if (Build.VERSION.SDK_INT >= 31) root.setViewOutlinePreferredRadiusDimen(frameId, android.R.dimen.system_app_widget_background_radius);
         JSONObject snap = readJson(new File(dir(c, kind), "snapshot.json"));
         JSONObject tree = snap == null ? null : snap.optJSONObject("root");
@@ -436,7 +407,6 @@ public final class NshWidgets {
             return root;
         }
         JSONObject style = tree.optJSONObject("style");
-        // The tree's root background and padding belong to the widget's own frame, as on iOS.
         if (style != null) {
             pairColor(c, root, frameId, "setBackgroundColor", style.optJSONArray("bg"));
             JSONObject grad = style.optJSONObject("gradient");
@@ -463,7 +433,6 @@ public final class NshWidgets {
         }
         JSONObject data = data(c, kind);
         if (option != null) {
-            // The chosen option's object lies over the kind's data, and {option} names the choice.
             JSONObject over = data.optJSONObject(option);
             data = itemData(data, null);
             try {
@@ -490,13 +459,11 @@ public final class NshWidgets {
         return root;
     }
 
-    /** The IR's size names from the widget's current width, as the launcher reports it. */
     static String family(AppWidgetManager m, int id) {
         int w = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
         return w < 200 ? "small" : w < 450 ? "medium" : "large";
     }
 
-    /** The kind a provider slot draws, from its receiver's meta-data; null when the manifest names none. */
     static String kindOf(Context c, ComponentName provider) {
         try {
             android.content.pm.ActivityInfo info = c.getPackageManager().getReceiverInfo(provider, android.content.pm.PackageManager.GET_META_DATA);
@@ -515,7 +482,6 @@ public final class NshWidgets {
         }
     }
 
-    /** A slot's option values (widgets.json "options"), joined with | in its meta-data; empty when it has none. */
     static String[] optionsOf(Context c, ComponentName provider) {
         String v = meta(c, provider).getString("dev.supernsh.widgets.options");
         return v == null || v.isEmpty() ? new String[0] : v.split("\\|");
@@ -534,14 +500,12 @@ public final class NshWidgets {
         prefs(c).edit().putString("option_" + id, value).apply();
     }
 
-    /** The placed widget's chosen option, the first value until the user picks one; null without options. */
     static String optionFor(Context c, int id, String[] values) {
         if (values.length == 0) return null;
         String v = prefs(c).getString("option_" + id, null);
         return v == null || !java.util.Arrays.asList(values).contains(v) ? values[0] : v;
     }
 
-    /** Redraws one placed widget. */
     static void draw(Context c, AppWidgetManager m, int id, String kind) {
         if (kind == null) return;
         android.appwidget.AppWidgetProviderInfo info = m.getAppWidgetInfo(id);
@@ -549,7 +513,6 @@ public final class NshWidgets {
         m.updateAppWidget(id, views(c, kind, family(m, id), option));
     }
 
-    /** Redraws every placed widget of `kind` (every kind when null). Called by the app's Rust through JNI. */
     public static void update(Context c, String kind) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         for (Class<?> slot : NshWidgetProvider.SLOTS) {

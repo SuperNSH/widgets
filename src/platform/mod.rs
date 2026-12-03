@@ -1,5 +1,3 @@
-//! Where the store lives and how placed widgets are told to redraw, per platform.
-
 #[cfg(target_vendor = "apple")]
 mod apple;
 #[cfg(target_vendor = "apple")]

@@ -1,5 +1,3 @@
-//! `nsh-widgets cinnamon`: a Cinnamon desklet for one kind, drawing its `root` tree on the desktop.
-
 use serde_json::json;
 
 use crate::{Args, host};
@@ -11,7 +9,6 @@ pub fn write(args: &Args) -> anyhow::Result<()> {
         "uuid": id,
         "name": h.title,
         "description": h.description,
-        // The card draws its own frame.
         "prevent-decorations": true,
     });
     let js = host::with_renderer(include_str!("../cinnamon/desklet.js"), host::ST);

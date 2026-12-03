@@ -1,6 +1,3 @@
-//! What the desktop hosts that run `nsh-widgets` as a program share: the kind, the store it reads and
-//! the files they are written as.
-
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, bail};
@@ -14,11 +11,8 @@ pub const GTK: &str = include_str!("../js/gtk.js");
 
 pub struct Host {
     pub kind: String,
-    /// The store's name, for the host's id.
     pub store: String,
-    /// The arguments that name the store.
     pub source: Vec<String>,
-    /// The `nsh-widgets` to run.
     pub command: String,
     pub title: String,
     pub description: String,
@@ -62,7 +56,6 @@ impl Host {
         })
     }
 
-    /// The id of the host's package: letters, digits, dots and dashes before the `@`.
     pub fn uuid(&self) -> String {
         let safe = self
             .store
@@ -70,12 +63,10 @@ impl Host {
         format!("{safe}.{}@widgets.supernsh.dev", self.kind.to_lowercase())
     }
 
-    /// What the host runs: a program and arguments, never a shell line.
     pub fn config(&self) -> Value {
         json!({ "kind": self.kind, "command": self.command, "source": self.source })
     }
 
-    /// Writes the package to `--out`, or to `.nsh-widgets/<host>/<id>`.
     pub fn write(&self, args: &Args, host: &str, files: &[(&str, String)]) -> anyhow::Result<PathBuf> {
         let out = match &args.out {
             Some(o) => o.clone(),
@@ -94,8 +85,6 @@ pub fn pretty(v: &Value) -> String {
     format!("{v:#}\n")
 }
 
-/// A script with the shared code and `renderer` in it.
 pub fn with_renderer(script: &str, renderer: &str) -> String {
-    // Without the line's end: a Windows checkout ends it with CRLF.
     script.replace("//@RENDERER@", &format!("{COMMON}\n{renderer}"))
 }

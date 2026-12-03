@@ -1,7 +1,3 @@
-// nsh-widgets renderer for iOS and macOS, compiled into the app's widget extension by `nsh-widgets build`.
-// It knows nothing about any one widget: it draws whatever Widget Tree IR v1 tree the app wrote to
-// snapshot.json, fills {key} templates from data.json, and runs the button action vocabulary itself so
-// buttons work without the app. The App Group comes from the extension's Info.plist (NshWidgetsAppGroup).
 import AppIntents
 import SwiftUI
 import WidgetKit
@@ -46,12 +42,10 @@ struct UISnapshot: Decodable {
     var font: String?
     var url: String?
     var root: UINode
-    /// The tree for lock-screen families (iOS accessory widgets); `root` when absent.
     var accessory: UINode?
 }
 
 extension WidgetFamily {
-    /// The IR's name for this family: small, medium, large, or circular, rectangular, inline on the lock screen.
     var nshName: String {
         switch self {
         case .systemSmall: return "small"
@@ -83,8 +77,6 @@ enum NshUIStore {
               let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return [:] }
         return j["data"] as? [String: Any] ?? [:]
     }
-    /// The data a widget draws: the kind's data, with the chosen option's object laid over it and
-    /// `option` naming the choice.
     static func data(_ kind: String, option: String?) -> [String: Any] {
         var d = data(kind)
         if let option {
@@ -93,13 +85,11 @@ enum NshUIStore {
         }
         return d
     }
-    /// Sets one boolean (a control's toggle), queues it for the app and wakes a running app.
     static func set(kind: String, key: String, value: Bool) {
         var body = data(kind)
         body[key] = value
         write(kind: kind, body: body, action: "toggle:\(key)")
     }
-    /// Runs one action from the vocabulary on data.json, queues it for the app and wakes a running app.
     static func apply(kind: String, action: String) {
         var body = data(kind)
         let parts = action.split(separator: ":", maxSplits: 1).map(String.init)
@@ -113,7 +103,6 @@ enum NshUIStore {
         }
         write(kind: kind, body: body, action: action)
     }
-    /// Writes data.json atomically, appends the action's event to the inbox and wakes a running app.
     static func write(kind: String, body: [String: Any], action: String) {
         guard let d = dir(kind), !appGroup.isEmpty else { return }
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
@@ -132,7 +121,6 @@ enum NshUIStore {
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
             CFNotificationName((appGroup + ".nsh.widgets.action") as CFString), nil, nil, true)
         #if os(iOS)
-        // Controls show data too: a toggle bound to this kind must redraw.
         if #available(iOS 18.0, *) { ControlCenter.shared.reloadAllControls() }
         #endif
     }
@@ -151,7 +139,6 @@ struct NshActionIntent: AppIntent {
     }
     func perform() async throws -> some IntentResult {
         NshUIStore.apply(kind: kind, action: action)
-        // A control's button changes a kind it is not drawn in: redraw that kind's widgets too.
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
         return .result()
     }
@@ -205,7 +192,6 @@ struct NodeView: View {
     private var kids: [UINode] { node.children ?? [] }
     private func number(_ key: String?) -> Double? { key.flatMap { (data[$0] as? NSNumber)?.doubleValue } }
     private var fgColor: Color { pick(s.fg) ?? .primary }
-    /// The shared icon set; Android draws the same names from its vector drawables.
     private static let symbols = [
         "star": "star.fill", "bolt": "bolt.fill", "check": "checkmark.circle.fill", "play": "play.fill", "pause": "pause.fill",
         "flame": "flame.fill", "plus": "plus", "minus": "minus", "arrow-up": "arrow.up", "arrow-down": "arrow.down",
@@ -287,8 +273,6 @@ struct NodeView: View {
             styledText(Text(date, style: .time))
         case "toggle":
             let on = (node.key.flatMap { data[$0] as? Bool }) ?? false
-            // Widgets draw Toggle only as a tinted pill (forcing .switch shows the unsupported placeholder), and the pill hides
-            // a tinted label when on. A checklist row pressed through the same intent reads clearly in both states.
             Button(intent: NshActionIntent(kind: kind, action: node.action ?? "")) {
                 HStack(spacing: 8) {
                     Image(systemName: on ? "checkmark.circle.fill" : "circle")
@@ -303,7 +287,6 @@ struct NodeView: View {
             }
             .buttonStyle(.plain)
         case "list":
-            // WidgetKit cannot scroll: draw the first `max` items. {item.field} fills from each item.
             let items = (node.key.flatMap { data[$0] as? [[String: Any]] } ?? []).prefix(node.max ?? 8)
             VStack(alignment: .leading, spacing: s.gap ?? 0) {
                 ForEach(Array(items.enumerated()), id: \.offset) { entry in
@@ -315,7 +298,6 @@ struct NodeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
         case "rotate":
-            // WidgetKit has no auto-flipping view: the timeline brings one entry per minute, and each shows the next child.
             if !kids.isEmpty {
                 let step = max(node.interval ?? 60, 60)
                 let i = Int(date.timeIntervalSince1970 / step) % kids.count
@@ -338,7 +320,7 @@ struct NodeView: View {
 
     private func decorated<V: View>(_ v: V) -> some View {
         let p = s.pad ?? [0, 0, 0, 0]
-        let track = node.t == "progress" // a progress bar's bg is its track, drawn inside it
+        let track = node.t == "progress"
         return v.padding(EdgeInsets(top: p[0], leading: p[3], bottom: p[2], trailing: p[1]))
             .background(track ? AnyShapeStyle(Color.clear) : backgroundStyle,
                         in: RoundedRectangle(cornerRadius: min(s.radius ?? 0, 200), style: .continuous))
@@ -356,7 +338,6 @@ struct NshEntry: TimelineEntry {
     let data: [String: Any]
 }
 
-/// Ten one-minute entries let `rotate` and `clock` move without the app; timers tick on their own.
 func nshTimeline(_ kind: String, option: String? = nil) -> Timeline<NshEntry> {
     let now = Date()
     let entries = (0..<10).map { i in
@@ -386,11 +367,9 @@ struct NshWidgetView: View {
         let accessory = family.isAccessory
         let root = accessory ? (entry.snapshot?.accessory ?? entry.snapshot?.root) : entry.snapshot?.root
         let bg = root?.style?.bg
-        // Content margins are off (see nshUIConfiguration): the root's padding is the widget's, 16 by default, as on Android.
         let p = accessory ? [0, 0, 0, 0] : (root?.style?.pad ?? [16, 16, 16, 16])
         Group {
             if let root {
-                // The root's own background becomes the widget container background.
                 NodeView(node: UINode(t: root.t, style: UIStyle(fg: root.style?.fg, size: root.style?.size, weight: root.style?.weight,
                                                                gap: root.style?.gap, align: root.style?.align, grow: root.style?.grow,
                                                                hide: root.style?.hide),
@@ -401,7 +380,6 @@ struct NshWidgetView: View {
             }
         }
         .padding(EdgeInsets(top: p[0], leading: p[3], bottom: p[2], trailing: p[1]))
-        // Lock-screen circles centre their content; rectangles centre it vertically.
         .frame(maxWidth: .infinity, maxHeight: .infinity,
                alignment: family.nshName == "circular" ? .center : family.nshName == "rectangular" ? .leading : .topLeading)
         .widgetURL(entry.snapshot?.url.flatMap(URL.init(string:)))
@@ -418,7 +396,6 @@ struct NshWidgetView: View {
     }
 }
 
-/// Every kind is the same generic widget with its own kind, name and sizes; `nsh-widgets build` writes one per kind.
 func nshUIConfiguration(_ kind: String, _ name: String, _ about: String, _ families: [WidgetFamily]) -> some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: NshProvider(kind: kind)) { NshWidgetView(entry: $0, kind: kind) }
         .configurationDisplayName(name)
@@ -428,8 +405,6 @@ func nshUIConfiguration(_ kind: String, _ name: String, _ about: String, _ famil
 }
 
 
-/// A kind with user-chosen options: `nsh-widgets build` generates an AppEnum of the values and an intent
-/// conforming to this for each such kind.
 protocol NshOptionIntent: WidgetConfigurationIntent {
     var optionValue: String { get }
 }
@@ -445,7 +420,6 @@ struct NshOptionProvider<I: NshOptionIntent>: AppIntentTimelineProvider {
     }
 }
 
-/// A kind whose widget the user configures: the edit sheet offers the option's values.
 func nshUIConfigurable<I: NshOptionIntent>(_ kind: String, _ intent: I.Type, _ name: String, _ about: String,
                                            _ families: [WidgetFamily]) -> some WidgetConfiguration {
     AppIntentConfiguration(kind: kind, intent: intent, provider: NshOptionProvider<I>(kind: kind)) { NshWidgetView(entry: $0, kind: kind) }
@@ -456,7 +430,6 @@ func nshUIConfigurable<I: NshOptionIntent>(_ kind: String, _ intent: I.Type, _ n
 }
 
 #if os(iOS)
-/// Controls (iOS 18): a toggle reads a boolean from a kind's data and sets it through this intent.
 @available(iOS 18.0, *)
 struct NshSetIntent: SetValueIntent {
     static var title: LocalizedStringResource = "Set widget value"

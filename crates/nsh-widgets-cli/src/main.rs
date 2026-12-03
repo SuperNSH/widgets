@@ -1,15 +1,3 @@
-//! `nsh-widgets`: builds an NSH app's widgets from `widgets.json`.
-//!
-//! - `init`: writes a starter `widgets.json`.
-//! - `build`: builds the WidgetKit extension (iOS simulator, iOS devices, macOS) and the app's
-//!   Android widget library, then writes their entries into `nsh.json`.
-//! - `check`: checks `widgets.json` and that `nsh.json` carries what `build` writes.
-//! - `preview`: draws the widgets as an HTML page, light and dark, in every size.
-//! - `plasmoid`, `gnome`, `cinnamon`, `window`: write a KDE Plasma applet, a GNOME Shell extension, a Cinnamon
-//!   desklet, or an X11 and layer-shell window for one kind.
-//! - `show`: prints one widget as text or Waybar JSON, for terminals and Linux status bars.
-//! - `doctor`: checks the tools `build` runs.
-
 use std::{
     path::{Path, PathBuf},
     process::{Command, ExitCode},
@@ -68,12 +56,9 @@ struct Args {
     format: String,
     follow: bool,
     kind: Option<String>,
-    /// A second positional argument: apply's action.
     extra: Option<String>,
-    /// plasmoid: the Plasma version (5 or 6) and the command its QML runs.
     plasma: u32,
     exe: Option<String>,
-    /// window: the screen corner and the distance from it.
     anchor: Option<String>,
     margin: Option<String>,
 }

@@ -8,10 +8,6 @@ import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 
-/**
- * The configure screen of a kind with options: lists the values the app's widgets.json gave the kind
- * (the slot's meta-data) and keeps the choice per placed widget.
- */
 public class NshWidgetConfigureActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {

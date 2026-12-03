@@ -1,12 +1,8 @@
-//! `nsh-widgets window`: a desktop window for one kind, for X11 desktops and for Wayland compositors with
-//! layer-shell (wlroots, KWin, COSMIC). It is a GJS script, so it needs no compiler on the user's machine.
-
 use anyhow::bail;
 use serde_json::{Value, json};
 
 use crate::{Args, host};
 
-/// `--anchor` and `--margin`, checked.
 fn placement(args: &Args) -> anyhow::Result<(String, [i32; 2])> {
     let anchor = args.anchor.as_deref().unwrap_or("top-right");
     if !matches!(anchor, "top-left" | "top-right" | "bottom-left" | "bottom-right") {

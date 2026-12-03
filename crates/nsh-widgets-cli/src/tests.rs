@@ -427,7 +427,6 @@ fn plasmoids_name_their_command_and_store() {
     );
 }
 
-/// Arguments for a command on the store in `dir`.
 fn store_args(dir: &std::path::Path, command: &str, kind: &str) -> crate::Args {
     crate::Args {
         command: command.into(),
@@ -464,7 +463,6 @@ fn gnome_extensions_have_a_valid_id_and_run_no_shell() {
     assert_eq!(meta["uuid"], "dev.example.app.steps@widgets.supernsh.dev");
     assert_eq!(meta["name"], "Steps");
     assert_eq!(meta["shell-version"], json!(["45", "46", "47", "48", "49", "50", "51"]));
-    // The program and its arguments stay apart, so no quoting is involved.
     assert_eq!(
         parse("config.json"),
         json!({ "kind": "Steps", "command": "/opt/my tools/nsh-widgets", "source": ["--group", "dev.example.app"] })

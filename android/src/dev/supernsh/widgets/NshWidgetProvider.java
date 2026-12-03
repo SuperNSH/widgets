@@ -6,10 +6,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.os.Bundle;
 
-/**
- * One widget kind. Android names a provider by class, so the library ships numbered slots and the
- * manifest `nsh-widgets build` writes gives each kind a slot, with the kind as receiver meta-data.
- */
 public class NshWidgetProvider extends AppWidgetProvider {
     static final Class<?>[] SLOTS = {
         Slot1.class, Slot2.class, Slot3.class, Slot4.class, Slot5.class, Slot6.class, Slot7.class, Slot8.class,

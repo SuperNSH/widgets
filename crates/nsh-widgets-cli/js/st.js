@@ -1,11 +1,8 @@
-// Draws a widget tree with St, for GNOME Shell and Cinnamon.
-/** A row or column: St.BoxLayout's own property for it differs between GNOME 45 and 51, its layout manager's does not. */
 function box(vertical, props) {
     const b = new St.BoxLayout(props);
     b.layout_manager.orientation = vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL;
     return b;
 }
-/** Cinnamon's St.Bin aligns its child with x_align and x_fill; GNOME's aligns itself, as every actor does. */
 const OLD_BIN = 'x_fill' in St.Bin.prototype;
 const START = OLD_BIN ? {x_align: St.Align.START, x_fill: false} : {x_align: Clutter.ActorAlign.START};
 
@@ -38,12 +35,11 @@ class Renderer extends Base {
         const b = new St.Button({child, style: this.css(node, true), can_focus: true, ...START});
         b.connect('clicked', () => this.run(action));
         if (!OLD_BIN) return b;
-        const row = box(false, {}); // or a column would stretch it
+        const row = box(false, {});
         row.add_child(b);
         return row;
     }
 
-    /** The actor for `node`, or null when it is hidden or unknown. */
     build(node, data = this.data, inRow = false) {
         const s = node?.style ?? {};
         if (!node || s.hide?.includes(this.family)) return null;
@@ -104,7 +100,7 @@ class Renderer extends Base {
         }
         case 'rotate': {
             const kids = node.children ?? [], bin = new St.Bin(START);
-            let shown = -1, own = []; // the shown child's ticks, dropped with it
+            let shown = -1, own = [];
             if (kids.length) {
                 this.tick(now => {
                     const i = Math.floor(now / (1000 * Math.max(1, num(node.interval, 60)))) % kids.length;
@@ -132,7 +128,6 @@ class Renderer extends Base {
                 if (a) rows.add_child(a);
             }
             const view = new St.ScrollView({x_expand: true, style: 'max-height: 160px;', hscrollbar_policy: St.PolicyType.NEVER});
-            // GNOME 45 has a set_child here too, St.Bin's, and using it aborts the shell when the view goes.
             if (view.add_actor) view.add_actor(rows);
             else view.set_child(rows);
             return view;

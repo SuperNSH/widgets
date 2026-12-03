@@ -1,18 +1,13 @@
-//! `doctor`'s signing report: what device and Mac packages need beyond the simulator. Notes, not
-//! failures, since simulator and Android builds need none of it.
-
 use std::{path::Path, process::Command};
 
 use serde_json::Value;
 
 use crate::config::{App, Config};
 
-/// A provisioning profile installed on this Mac.
 #[derive(Debug)]
 pub struct Profile {
     pub name: String,
     pub expires: String,
-    /// `TEAMID.bundle.id`, possibly with a `*` wildcard.
     pub app_id: String,
     pub groups: Vec<String>,
 }
@@ -68,7 +63,6 @@ fn profiles() -> Vec<Profile> {
     out
 }
 
-/// Whether a profile's application identifier covers `bundle`.
 pub fn covers(app_id: &str, bundle: &str) -> bool {
     let Some((_, id)) = app_id.split_once('.') else {
         return false;

@@ -1,6 +1,3 @@
-//! iOS and macOS: the store is in the App Group container both the app and the widget extension can
-//! open; WidgetCenter redraws; a Darwin notification from the widget wakes the app.
-
 use std::ffi::{CStr, CString, c_char, c_void};
 
 use crate::WidgetError;
@@ -17,7 +14,6 @@ unsafe extern "C" {
     fn free(p: *mut c_void);
 }
 
-/// Takes ownership of a string the bridge `strdup`ed.
 fn owned(p: *mut c_char) -> Option<String> {
     if p.is_null() {
         return None;
@@ -49,7 +45,6 @@ pub(crate) fn reload(kind: &str) -> Result<(), WidgetError> {
     Ok(())
 }
 
-/// Starts counting the widget's "<group>.nsh.widgets.action" Darwin notifications.
 pub(crate) fn observe(group: Option<String>) {
     if let Ok(group) = resolve(group)
         && let Ok(name) = CString::new(format!("{group}.nsh.widgets.action"))

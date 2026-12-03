@@ -1,4 +1,3 @@
-// Draws a widget tree with GTK 3, for the X11 and layer-shell window.
 function style(widget, css) {
     const provider = new Gtk.CssProvider();
     provider.load_from_data(`* { ${css} }`);
@@ -34,7 +33,6 @@ class Renderer extends Base {
         return b;
     }
 
-    /** A drawing area `h` pixels high, drawn by `paint(cairo, width, height)`. */
     canvas(h, paint) {
         const a = new Gtk.DrawingArea({hexpand: true, height_request: h});
         a.connect('draw', (w, cr) => {
@@ -45,7 +43,6 @@ class Renderer extends Base {
         return a;
     }
 
-    /** The widget for `node`, or null when it is hidden or unknown. */
     build(node, data = this.data, inRow = false) {
         const s = node?.style ?? {};
         if (!node || s.hide?.includes(this.family)) return null;
@@ -109,7 +106,7 @@ class Renderer extends Base {
         }
         case 'rotate': {
             const kids = node.children ?? [], bin = new Gtk.Box({halign: Gtk.Align.START});
-            let shown = -1, own = []; // the shown child's ticks, dropped with it
+            let shown = -1, own = [];
             if (kids.length) {
                 this.tick(now => {
                     const i = Math.floor(now / (1000 * Math.max(1, num(node.interval, 60)))) % kids.length;
@@ -147,7 +144,6 @@ class Renderer extends Base {
     }
 }
 
-/** A filled rounded rectangle; grey at `alpha` without a colour. */
 function rounded(cr, x, y, w, h, r, color, alpha) {
     const c = new Gdk.RGBA();
     c.parse(color ?? '#7f7f7f');

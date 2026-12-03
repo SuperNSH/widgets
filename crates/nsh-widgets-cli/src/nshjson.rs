@@ -1,7 +1,3 @@
-//! Writes what packaging needs into the app's `nsh.json`, as nsh-maven writes `android.libraries`:
-//! the App Group entitlement and Info.plist key, the extension entries, and the app's Android library.
-//! The app's own keys stay, in their order; only nsh-widgets' entries are replaced.
-
 use serde_json::{Map, Value, json};
 
 use crate::{
@@ -12,7 +8,6 @@ use crate::{
 
 const GROUPS: &str = "com.apple.security.application-groups";
 
-/// What was built, so only those entries are written.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Built {
     pub ios: bool,
@@ -59,7 +54,6 @@ fn path(p: std::path::PathBuf) -> String {
     p.to_string_lossy().replace('\\', "/")
 }
 
-/// Updates `nsh` (the parsed `nsh.json`) in place.
 pub fn apply(nsh: &mut Value, config: &Config, built: Built) {
     let Some(root) = nsh.as_object_mut() else { return };
     if built.ios {
@@ -86,7 +80,6 @@ pub fn apply(nsh: &mut Value, config: &Config, built: Built) {
         let macos = object(root, "macos");
         add_unique(array(object(macos, "entitlements"), GROUPS), json!(group));
         object(macos, "infoPlist").insert("NshWidgetsAppGroup".into(), json!(group));
-        // macOS runs widget extensions only sandboxed.
         set_extension(
             macos,
             json!({

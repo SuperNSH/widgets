@@ -1,7 +1,3 @@
-//! `nsh-widgets plasmoid`: a KDE Plasma widget for one kind, drawn by a generic QML renderer from what
-//! the app published. Plasma has no widget extension an app can ship, so the plasmoid reads the app's
-//! store through `nsh-widgets show --format ir` and presses buttons through `nsh-widgets apply`.
-
 use std::path::PathBuf;
 
 use anyhow::{Context as _, bail};
@@ -12,7 +8,6 @@ use crate::Args;
 const MAIN: &str = include_str!("../plasma/main.qml");
 const NODE: &str = include_str!("../plasma/NshNode.qml");
 
-/// The plasmoid's main.qml for Plasma `version` (5 or 6).
 pub fn main_qml(version: u32, kind: &str, command: &str, source: &str) -> anyhow::Result<String> {
     let (imports, root, data, full, compact, expanded, background, preferred) = match version {
         5 => (
@@ -23,7 +18,6 @@ pub fn main_qml(version: u32, kind: &str, command: &str, source: &str) -> anyhow
             "Plasmoid.compactRepresentation",
             "plasmoid.expanded",
             "Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground",
-            // The small tree in a panel, the full widget on the desktop.
             "Plasmoid.preferredRepresentation: plasmoid.formFactor === PlasmaCore.Types.Horizontal || plasmoid.formFactor === PlasmaCore.Types.Vertical ? Plasmoid.compactRepresentation : Plasmoid.fullRepresentation",
         ),
         6 => (
@@ -76,7 +70,6 @@ pub fn metadata(version: u32, id: &str, name: &str, description: &str) -> serde_
     m
 }
 
-/// A shell word: plain, or single-quoted.
 pub fn shell_word(s: &str) -> String {
     if !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || "/._-+:@".contains(c)) {
         s.to_owned()

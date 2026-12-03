@@ -42,7 +42,6 @@ function restartFocus() {
   Widgets.update("Live", { focusStart: now, breakAt: now + 25 * 60 * 1000 });
 }
 
-/** Publishes every widget's tree, and seeds data the first time. */
 function publish() {
   Widgets.setUi("Counter", counterWidget(here), { url: "nshwidgets://widget/Counter" });
   Widgets.setUi("Dashboard", dashboardWidget());

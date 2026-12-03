@@ -1,5 +1,3 @@
-//! Compiles swift/Bridge.swift into a static library on Apple targets: WidgetCenter reloads, the App
-//! Group container and the Darwin notification the widget posts after a button press.
 use std::{env, path::PathBuf, process::Command};
 
 fn main() {
@@ -7,7 +5,6 @@ fn main() {
     println!("cargo:rerun-if-env-changed=IPHONEOS_DEPLOYMENT_TARGET");
     println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
     let target = env::var("TARGET").unwrap_or_default();
-    // Match the deployment target the host is built with, so the linker does not warn.
     let ios = env::var("IPHONEOS_DEPLOYMENT_TARGET").unwrap_or_else(|_| "15.0".into());
     let mac = env::var("MACOSX_DEPLOYMENT_TARGET").unwrap_or_else(|_| "11.0".into());
     let (sdk, swift_target, platform) = match target.as_str() {
@@ -55,7 +52,6 @@ fn main() {
     assert!(status.success(), "swiftc failed on swift/Bridge.swift");
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static=nshwidgetsbridge");
-    // The Swift runtime: the SDK's .tbd stubs plus the toolchain's compatibility libraries.
     println!("cargo:rustc-link-search=native={sdk_path}/usr/lib/swift");
     let swiftc = PathBuf::from(run("xcrun", &["--find", "swiftc"]));
     if let Some(toolchain) = swiftc.parent().and_then(|bin| bin.parent()) {

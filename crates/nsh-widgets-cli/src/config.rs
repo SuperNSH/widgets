@@ -1,45 +1,29 @@
-//! `widgets.json`, beside the app's `nsh.json`: the App Group and the widget kinds. It stays out of
-//! `nsh.json` because NSH warns about keys it does not know.
-
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, bail};
 use serde::Deserialize;
 use serde_json::Value;
 
-/// How many kinds an app can have: the Android library ships this many provider slots, and one
-/// WidgetKit bundle block takes ten widgets, so two blocks hold them.
 pub const MAX_KINDS: usize = 16;
-/// How many controls an app can have: the Android library ships this many Quick Settings tile slots.
 pub const MAX_CONTROLS: usize = 8;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Config {
-    /// The App Group the app and its iOS widget extension share.
     pub app_group: String,
-    /// The macOS App Group, when it differs: a Mac app signed with a Personal Team needs a group that
-    /// starts with the team ID. Defaults to `app_group`.
     #[serde(default)]
     pub macos_app_group: Option<String>,
-    /// Font files bundled into the widget extension, relative to widgets.json. A snapshot's `font`
-    /// names one of them by family. Android widgets cannot load app fonts and use the system font.
     #[serde(default)]
     pub fonts: Vec<PathBuf>,
     #[serde(default)]
     pub deployment_target: DeploymentTarget,
     pub widgets: Vec<WidgetKind>,
-    /// Kinds that can run as iOS Live Activities (lock screen and Dynamic Island). The app starts them
-    /// with `Widgets.startActivity`; they draw the kind's snapshot like a widget does.
     #[serde(default)]
     pub activities: Vec<String>,
-    /// Control Center and lock-screen controls (iOS 18 and later).
     #[serde(default)]
     pub controls: Vec<Control>,
 }
 
-/// A user-chosen option on a widget kind: the widget's edit sheet on iOS, a configure screen on
-/// Android. The data under the chosen value's key is laid over the kind's data, and `{option}` names it.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Options {
@@ -47,24 +31,18 @@ pub struct Options {
     pub values: Vec<String>,
 }
 
-/// A control: a toggle bound to a boolean in a kind's data, or a button that runs an action on it.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Control {
     pub kind: String,
     pub name: String,
-    /// "toggle" or "button".
     #[serde(rename = "type")]
     pub kind_of: String,
-    /// The widget kind whose data the control reads and changes.
     pub data: String,
-    /// toggle: the boolean key.
     #[serde(default)]
     pub key: Option<String>,
-    /// button: an action of the vocabulary (inc:key, dec:key, toggle:key).
     #[serde(default)]
     pub action: Option<String>,
-    /// An icon of the shared set.
     #[serde(default)]
     pub icon: Option<String>,
 }
@@ -97,13 +75,10 @@ fn macos_default() -> String {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WidgetKind {
-    /// The kind: the directory the app writes, the WidgetKit kind, the Android slot's meta-data.
     pub kind: String,
-    /// The name in the widget gallery.
     pub name: String,
     #[serde(default)]
     pub description: String,
-    /// "small", "medium", "large" (and "extraLarge", iPad and Mac only). Defaults to small and medium.
     #[serde(default = "families_default")]
     pub families: Vec<String>,
     #[serde(default)]
@@ -119,7 +94,6 @@ fn families_default() -> Vec<String> {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AndroidKind {
-    /// Home-screen cells [columns, rows] the widget starts at. Defaults from its smallest family.
     #[serde(default)]
     pub cells: Option<[u32; 2]>,
 }
@@ -133,11 +107,9 @@ pub const FAMILIES: &[&str] = &[
     "rectangular",
     "inline",
 ];
-/// Lock-screen (accessory) families: iOS only; macOS and Android leave them out.
 pub const LOCK_SCREEN: &[&str] = &["circular", "rectangular", "inline"];
 
 impl WidgetKind {
-    /// [columns, rows] on Android: small 2x2, medium 4x2, large 4x4.
     pub fn cells(&self) -> [u32; 2] {
         if let Some(cells) = self.android.cells {
             return cells;
@@ -156,7 +128,6 @@ impl Config {
         self.macos_app_group.as_deref().unwrap_or(&self.app_group)
     }
 
-    /// Reads and checks `widgets.json`.
     pub fn read(path: &Path) -> anyhow::Result<Config> {
         let text = std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
         let config: Config = serde_json::from_str(&text).with_context(|| format!("{}", path.display()))?;
@@ -167,7 +138,6 @@ impl Config {
         Ok(config)
     }
 
-    /// Everything wrong with the config, for `build` (which stops) and `check` (which lists them).
     pub fn problems(&self) -> Vec<String> {
         let mut out = Vec::new();
         if self.app_group.is_empty() {
@@ -300,7 +270,6 @@ pub fn valid_kind(kind: &str) -> bool {
         && kind.len() <= 64
 }
 
-/// What `nsh-widgets` needs of `nsh.json`.
 #[derive(Debug, Clone)]
 pub struct App {
     pub id: String,

@@ -1,5 +1,3 @@
-//! Where `preview` and `show` read widgets from, and the two commands themselves.
-
 use std::{
     path::{Path, PathBuf},
     process::Command,
@@ -23,7 +21,6 @@ pub struct Source {
     pub data: Option<PathBuf>,
 }
 
-/// One widget to draw.
 pub struct Widget {
     pub kind: String,
     pub snapshot: Value,
@@ -41,7 +38,6 @@ fn config(args: &Args) -> Option<Config> {
     path.is_file().then(|| Config::read(&path)).transpose().ok().flatten()
 }
 
-/// The per-user data directory, as the crate's desktop store computes it.
 pub fn data_home() -> Option<PathBuf> {
     let var = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
@@ -51,7 +47,6 @@ pub fn data_home() -> Option<PathBuf> {
     }
 }
 
-/// The booted iOS simulator's container for App Group `group`.
 fn simulator_group(group: &str) -> anyhow::Result<PathBuf> {
     let out = Command::new("xcrun")
         .args(["simctl", "list", "devices", "booted", "-j"])
@@ -80,7 +75,6 @@ fn simulator_group(group: &str) -> anyhow::Result<PathBuf> {
     bail!("no booted simulator has the App Group {group}: run the app there first")
 }
 
-/// The store root (the directory holding `nsh/widgets`) the arguments name.
 fn store_root(args: &Args) -> anyhow::Result<PathBuf> {
     if let Some(dir) = &args.source.dir {
         return Ok(dir.clone());
@@ -101,7 +95,6 @@ fn store_root(args: &Args) -> anyhow::Result<PathBuf> {
     bail!("say where the widgets are: --simulator, --dir, --group or --snapshot (see nsh-widgets help)")
 }
 
-/// Every widget the arguments name, with its data and sizes.
 pub fn load(args: &Args) -> anyhow::Result<Vec<Widget>> {
     let config = config(args);
     let families_of = |kind: &str| {
@@ -184,7 +177,6 @@ fn clock() -> String {
         })
 }
 
-/// An HTML page with every widget in each of its sizes, light and dark.
 pub fn page(widgets: &[Widget]) -> String {
     let mut body = String::new();
     let (now, clock) = (now_ms(), clock());
@@ -240,8 +232,6 @@ pub fn preview(args: &Args) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// One widget as text: lines, Waybar's JSON (`text` on the bar, the rest as `tooltip`), or the IR
-/// itself with its data (`ir`), which the KDE Plasma host draws.
 pub fn show_text(w: &Widget, format: &str, now: i64, clock: String) -> anyhow::Result<String> {
     if format == "ir" {
         return Ok(json!({ "snapshot": w.snapshot, "data": w.data, "now": now }).to_string());
@@ -296,8 +286,6 @@ pub fn show(args: &Args) -> anyhow::Result<()> {
     }
 }
 
-/// Runs one button action (inc:key, dec:key, toggle:key) on a kind's data in a store, as the widget
-/// renderers do, and queues its event for the app. For hosts without a widget process: KDE Plasma.
 pub fn apply(args: &Args, action: &str) -> anyhow::Result<()> {
     let kind = args
         .kind

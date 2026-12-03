@@ -1,5 +1,3 @@
-// A Cinnamon desklet for one nsh-widgets kind, written by `nsh-widgets cinnamon`: the kind's `root` tree on
-// the desktop. It reads through `nsh-widgets show --format ir` and presses through `nsh-widgets apply`.
 const {Clutter, Gio, GLib, St} = imports.gi;
 const ByteArray = imports.byteArray;
 const Desklet = imports.ui.desklet;
@@ -38,7 +36,6 @@ class NshWidgetDesklet extends Desklet.Desklet {
         spawn(this._nsh.command, this._cancel, ['show', this._nsh.kind, ...this._nsh.source, '--format', 'ir'], out => {
             let s;
             try { s = JSON.parse(out); } catch (e) { s = null; }
-            // Rebuild only for a real change, so a scrolled list keeps its place.
             const key = s ? JSON.stringify([s.snapshot, s.data]) : '';
             if (key === this._last) return;
             this._last = key;

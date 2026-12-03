@@ -1,11 +1,4 @@
 #!/bin/bash
-# Checks the GNOME Shell renderer on the gnome-shell this machine (or chroot) has. Run as a normal user:
-#   dbus-run-session scripts/gnome-probe/run.sh
-# Needs, beforehand, extensions written by `nsh-widgets gnome` for the kinds Dashboard, Tasks, Agenda, Steps,
-# Kinds (two timers on the keys start and end, a clock, a rotate, an Open button) and Ghost (no store), all with
-# `--group dev.supernsh.widgets.gallery`, and this directory copied to
-# ~/.local/share/gnome-shell/extensions/probe@test. It reads /tmp/probe/out.json back and saves screenshots there.
-# Use a throwaway HOME: it sets the user's GNOME settings in a keyfile.
 unset DISPLAY
 export LIBGL_ALWAYS_SOFTWARE=1 GSETTINGS_BACKEND=keyfile DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS
 rm -rf /tmp/probe && mkdir -p /tmp/probe

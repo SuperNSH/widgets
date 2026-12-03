@@ -1,24 +1,15 @@
-//! Draws a Widget Tree IR v1 snapshot outside a widget host: as HTML for `nsh-widgets preview`, and as
-//! text for `nsh-widgets show` (terminals and status bars). The native renderers stay the reference;
-//! this follows them closely enough to check a layout and its data without a device.
-
 use std::fmt::Write as _;
 
 use serde_json::{Map, Value};
 
-/// What a drawing depends on besides the tree.
 pub struct Ctx<'a> {
     pub data: &'a Map<String, Value>,
-    /// small, medium, large, or circular, rectangular, inline.
     pub family: &'a str,
     pub dark: bool,
-    /// Milliseconds since the Unix epoch.
     pub now_ms: i64,
-    /// The local time, "HH:MM", for `clock`.
     pub clock: String,
 }
 
-/// Fills `{key}` templates from the widget's data, as the renderers do.
 pub fn fill(text: &str, data: &Map<String, Value>) -> String {
     let mut out = text.to_owned();
     for (k, v) in data {
@@ -67,7 +58,6 @@ fn number(node: &Value, data: &Map<String, Value>) -> Option<f64> {
         .and_then(Value::as_f64)
 }
 
-/// The shared icon set, as the renderers draw it.
 pub const ICONS: &[&str] = &[
     "star",
     "bolt",
@@ -92,7 +82,6 @@ pub const ICONS: &[&str] = &[
     "music",
 ];
 
-/// The SF Symbol each shared icon draws as on Apple platforms.
 pub fn sf_symbol(name: &str) -> &'static str {
     match name {
         "star" => "star.fill",
@@ -120,7 +109,6 @@ pub fn sf_symbol(name: &str) -> &'static str {
     }
 }
 
-/// A glyph for each icon of the shared set.
 pub fn icon_glyph(name: &str) -> &'static str {
     match name {
         "star" => "★",
@@ -148,7 +136,6 @@ pub fn icon_glyph(name: &str) -> &'static str {
     }
 }
 
-/// `h:mm:ss` or `m:ss`, as widget timers show a duration.
 pub fn duration(ms: i64) -> String {
     let s = ms.max(0) / 1000;
     let (h, m, s) = (s / 3600, s / 60 % 60, s % 60);
@@ -177,7 +164,6 @@ fn rotate_child<'a>(node: &'a Value, ctx: &Ctx) -> Option<&'a Value> {
     Some(&kids[(ctx.now_ms / step) as usize % kids.len()])
 }
 
-/// The data each list item draws with: the widget's data plus the item's fields as `item.field`.
 fn list_items(node: &Value, data: &Map<String, Value>) -> Vec<Map<String, Value>> {
     let max = node.get("max").and_then(Value::as_u64).unwrap_or(8) as usize;
     node.get("key")
@@ -217,7 +203,6 @@ fn values(node: &Value, data: &Map<String, Value>) -> Vec<f64> {
         .unwrap_or_default()
 }
 
-/// The widget as lines of text: a column is lines, a row is one line.
 pub fn text_lines(node: &Value, ctx: &Ctx) -> Vec<String> {
     if hidden(node, ctx.family) {
         return Vec::new();
@@ -300,7 +285,6 @@ fn esc(s: &str) -> String {
         .replace('"', "&quot;")
 }
 
-/// The CSS background of a style: its gradient, else its colour.
 pub fn background(s: &Map<String, Value>, dark: bool) -> Option<String> {
     if let Some(g) = s.get("gradient") {
         let dir = match g.get("dir").and_then(Value::as_str) {
@@ -346,7 +330,6 @@ fn text_css(s: &Map<String, Value>, dark: bool, out: &mut String) {
     }
 }
 
-/// The widget's tree as HTML, inside a frame the size of its family.
 pub fn html(node: &Value, ctx: &Ctx, out: &mut String) {
     if hidden(node, ctx.family) {
         return;
@@ -486,14 +469,12 @@ pub fn html(node: &Value, ctx: &Ctx, out: &mut String) {
     }
 }
 
-/// Containers pass their text colour down, as SwiftUI's foreground style does.
 fn text_css_inherit(s: &Map<String, Value>, dark: bool, out: &mut String) {
     if let Some(fg) = pick(s.get("fg"), dark) {
         let _ = write!(out, "color:{fg};");
     }
 }
 
-/// Point size of a family's frame (an iPhone's): small, medium, large; lock-screen families.
 pub fn frame(family: &str) -> (u32, u32) {
     match family {
         "small" => (170, 170),
@@ -505,7 +486,6 @@ pub fn frame(family: &str) -> (u32, u32) {
     }
 }
 
-/// One widget, framed: the root's background becomes the frame's, its padding the frame's (16 by default).
 pub fn widget_html(snapshot: &Value, ctx: &Ctx) -> String {
     let lock = matches!(ctx.family, "circular" | "rectangular" | "inline");
     let root = if lock {

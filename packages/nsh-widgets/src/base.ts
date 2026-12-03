@@ -1,37 +1,26 @@
-// nsh-widgets/base: the widget primitives, with no look of their own (as nsh/base is to NSH apps and
-// gpui-base to GPUI Kit). It holds what every platform's renderer understands and nothing more:
-// layout (Col, Row, Spacer), Text, and the two kinds of press (Button runs an action, Link opens the
-// app at a URL); the class resolver; the theme's semantic tokens; and the Widget Tree IR v1 the app
-// writes as snapshot.json. Looks live in nsh-widgets/kit or in the app's own components, built from these.
-//
-// Text may hold {key} templates the renderer fills from data.json, so a button that changes data.json
-// redraws without the app. Button actions are the vocabulary a widget runs alone: "inc:key",
-// "dec:key", "toggle:key". Classes: the Tailwind subset below, "dark:" variants, theme tokens, and
-// "small:hidden" / "medium:hidden" / "large:hidden" to leave a node out of a widget size.
-
-export type Pair = [string, string]; // [light, dark] "#RRGGBB"
+export type Pair = [string, string];
 export type Style = {
   fg?: Pair;
   bg?: Pair;
-  size?: number; // points (sp on Android)
+  size?: number;
   weight?: "regular" | "medium" | "semibold" | "bold";
-  pad?: [number, number, number, number]; // top, right, bottom, left
+  pad?: [number, number, number, number];
   gap?: number;
   radius?: number;
   align?: "start" | "center" | "end";
   grow?: boolean;
-  hide?: string[]; // families this node is left out of: "small", "medium", "large", and on the iOS lock screen "circular", "rectangular", "inline"
-  gradient?: { from: Pair; to: Pair; dir: "b" | "r" | "br" }; // falls back to `from` where a platform has no gradients
-  animate?: "number"; // animate value changes where the platform can (iOS numeric transition)
-  height?: number; // points: bar chart height, progress thickness, icon size
+  hide?: string[];
+  gradient?: { from: Pair; to: Pair; dir: "b" | "r" | "br" };
+  animate?: "number";
+  height?: number;
 };
 export type Node = {
   t: "col" | "row" | "text" | "button" | "spacer" | "progress" | "bars" | "icon" | "timer" | "clock" | "toggle" | "rotate" | "list";
-  key?: string; // data.json key a node reads: progress value, bar values, timer date, toggle state
-  mode?: "up" | "down"; // timer direction
-  name?: string; // icon name from the shared icon set
-  interval?: number; // rotate: seconds per child
-  max?: number; // list: the most items drawn
+  key?: string;
+  mode?: "up" | "down";
+  name?: string;
+  interval?: number;
+  max?: number;
   style?: Style;
   text?: string;
   action?: string;
@@ -49,7 +38,6 @@ const palette: Record<string, string[]> = {
 };
 const shades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
-// Theme tokens: one name, a light and a dark value. An app passes its own theme.
 export type Theme = Record<string, Pair>;
 export const defaultTheme: Theme = {
   surface: ["#ffffff", "#171717"],
@@ -61,19 +49,13 @@ export const defaultTheme: Theme = {
 };
 
 let current: Theme = defaultTheme;
-/** Sets the semantic tokens classes resolve against: the app's own theme, or a kit's. */
 export function setTheme(theme: Theme) {
   current = { ...defaultTheme, ...theme };
 }
 let font: string | undefined;
-/**
- * The widget's font family. Undefined means each platform's system font (a native look); a name means
- * that font file is bundled into every widget (an identical look). Kits and apps set it with the theme.
- */
 export function setFont(family: string | undefined) {
   font = family;
 }
-/** Classes no renderer could draw, collected so the app or `nsh-widgets check` can report them. */
 export const unknownClasses: string[] = [];
 
 const sizes: Record<string, number> = { xs: 12, sm: 14, base: 16, lg: 18, xl: 20, "2xl": 24, "3xl": 30, "4xl": 36, "5xl": 48 };
@@ -91,7 +73,6 @@ function color(name: string, theme: Theme): string | Pair | undefined {
   return undefined;
 }
 
-// Light and dark slots fill separately: "bg-white dark:bg-neutral-900", or a theme token that has both.
 type Slots = { fg: [string?, string?]; bg: [string?, string?] };
 function setColor(slots: Slots, key: "fg" | "bg", value: string | Pair, dark: boolean) {
   const [l, d] = Array.isArray(value) ? value : [value, value];
@@ -102,7 +83,6 @@ function setColor(slots: Slots, key: "fg" | "bg", value: string | Pair, dark: bo
   }
 }
 
-/** Resolves the supported Tailwind subset. Unknown classes are reported, never silently dropped. */
 export function tw(classes: string, theme: Theme = current, unknown: string[] = unknownClasses): Style {
   const s: Style = {};
   const slots: Slots = { fg: [], bg: [] };
@@ -155,57 +135,37 @@ export type Child = Node | false | null | undefined;
 const kids = (c: Child[]) => c.filter(Boolean) as Node[];
 const ACTION = /^(inc|dec|toggle):[A-Za-z_][\w.]*$/;
 
-/** Primitives. Each takes classes first; none adds a look the classes do not ask for. */
 export const Col = (cls: string, ...children: Child[]): Node => ({ t: "col", style: tw(cls), children: kids(children) });
 export const Row = (cls: string, ...children: Child[]): Node => ({ t: "row", style: tw(cls), children: kids(children) });
 export const Text = (cls: string, text: string): Node => ({ t: "text", style: tw(cls), text });
 export const Spacer = (cls = ""): Node => ({ t: "spacer", style: tw(cls) });
-/** Runs a vocabulary action in the widget process, without the app. */
 export function Button(cls: string, action: string, label: string): Node {
   if (!ACTION.test(action)) throw new Error(`nsh-widgets: unknown button action "${action}" (use inc:, dec: or toggle:)`);
   return { t: "button", style: tw(cls), action, text: label };
 }
-/** A horizontal bar filled to data[key] (0 to 1). `text-*` colours the fill, `bg-*` the track, `h-*` its thickness. */
 export const Progress = (cls: string, key: string): Node => ({ t: "progress", style: tw(cls), key });
-/** A bar chart of the numbers in data[key], bottom-aligned, scaled to the largest. `h-*` is the chart height. */
 export const Bars = (cls: string, key: string): Node => ({ t: "bars", style: tw(cls), key });
-/** The shared icon set: SF Symbols on Apple, bundled vector drawables on Android. */
 export const ICONS = [
   "star", "bolt", "check", "play", "pause", "flame", "plus", "minus", "arrow-up", "arrow-down", "heart",
   "home", "person", "bell", "clock", "calendar", "cloud", "sun", "moon", "drop", "music",
 ] as const;
 export type IconName = (typeof ICONS)[number];
-/** An icon from the shared set. `text-*` colours it, `h-*` sizes it. */
 export const Icon = (cls: string, name: IconName): Node => ({ t: "icon", style: tw(cls), name });
-/** Text the system ticks every second: time since data[key] ("up") or until it ("down"), an epoch in ms. */
 export const Timer = (cls: string, key: string, mode: "up" | "down" = "up"): Node => ({ t: "timer", style: tw(cls), key, mode });
-/** The current time, kept live by the system. */
 export const Clock = (cls: string): Node => ({ t: "clock", style: tw(cls) });
-/** A switch bound to the boolean data[key]; pressing it runs toggle:key in the widget. */
 export const Toggle = (cls: string, key: string, label: string): Node => ({ t: "toggle", style: tw(cls), key, text: label, action: `toggle:${key}` });
-/** Shows its children one at a time, changing every `interval` seconds where the platform can animate it. */
 export const Rotate = (cls: string, interval: number, ...children: Child[]): Node => ({ t: "rotate", style: tw(cls), interval, children: kids(children) });
 
-/**
- * One `item` tree per object in the array data[key]; `{item.field}` templates fill from each object.
- * Android scrolls the list (API 31+); WidgetKit cannot scroll, so iOS and macOS draw the first `max`.
- * Items are for reading: buttons inside an item do nothing.
- */
 export const List = (cls: string, key: string, item: Node, max = 8): Node => ({ t: "list", style: tw(cls), key, max, children: [item] });
 
-/** Opens the app at `url` (its URL scheme or a universal link). */
 export const Link = (cls: string, url: string, label: string): Node => ({ t: "button", style: tw(cls), action: `open:${url}`, text: label });
 
-/** Widget Tree IR v1, the content of snapshot.json. */
 export type Snapshot = { v: 1; font?: string; url?: string; root: Node; accessory?: Node };
 export type SnapshotOptions = {
-  /** Opened when the widget itself is tapped (the app's URL scheme or a universal link). */
   url?: string;
-  /** A smaller tree for the iOS lock screen (circular, rectangular, inline); `root` when absent. */
   accessory?: Node;
 };
 
-/** The snapshot of `root`, with the font set by `setFont`. */
 export function snapshot(root: Node, options: SnapshotOptions = {}): Snapshot {
   const out: Snapshot = { v: 1, root };
   if (font) out.font = font;
