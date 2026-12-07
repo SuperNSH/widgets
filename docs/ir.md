@@ -1,6 +1,6 @@
 # Widget Tree IR v1
 
-The app writes one snapshot per kind. The renderers draw whatever tree it holds and fill it from the kind's data. Sources of truth: the types in [`packages/nsh-widgets/src/base.ts`](../packages/nsh-widgets/src/base.ts), the check in [`src/store.rs`](../src/store.rs) (`check_snapshot`), the Swift renderer [`NshWidgets.swift`](../crates/nsh-widgets-cli/renderer/NshWidgets.swift), the Java renderer [`NshWidgets.java`](../android/src/dev/supernsh/widgets/NshWidgets.java) and the KDE renderer [`NshNode.qml`](../crates/nsh-widgets-cli/plasma/NshNode.qml).
+The app writes one snapshot per kind. The renderers draw whatever tree it holds and fill it from the kind's data. Sources of truth: the types in [`tsx/base.ts`](../tsx/base.ts), the check in [`src/store.rs`](../src/store.rs) (`check_snapshot`), the Swift renderer [`NshWidgets.swift`](../crates/nsh-widgets-cli/renderer/NshWidgets.swift), the Java renderer [`NshWidgets.java`](../android/src/dev/supernsh/widgets/NshWidgets.java) and the KDE renderer [`NshNode.qml`](../crates/nsh-widgets-cli/plasma/NshNode.qml).
 
 ## Files
 
@@ -132,7 +132,7 @@ Classes `tw()` does not know are pushed to `unknownClasses`, never dropped silen
 
 ## Kit
 
-[`kit.ts`](../packages/nsh-widgets/src/kit.ts) builds styled components from base primitives only:
+[`kit.ts`](../tsx/kit.ts) builds styled components from base primitives only:
 
 | Component | Is |
 |---|---|

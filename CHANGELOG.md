@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- NSH 0.8.1. The nshm is the repository root: the Rust crate at the root, the TSX modules in `tsx/`, the Rust tests in `tests/`, the TSX example and `nsh test` suite in `examples/tsx-app`, the demo in `examples/demo`, and the Rust example in `examples/rust-app`. `nsh add nsh-widgets` needs 0.8.1 or later.
+
 ## [0.4.1] - 2026-11-24
 
 - The library and the CLI are published on crates.io: `nsh add nsh-widgets` and `cargo install nsh-widgets-cli`. A version tag publishes both once CI has passed on its commit. No code changes since 0.4.0.
