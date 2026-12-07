@@ -59,27 +59,28 @@ nsh-widgets = "0.4"
 ```
 
 ```rust
-use nsh_widgets::{configure, set_data, set_ui, take_actions};
+use nsh_widgets::{WidgetError, configure, set_data, set_ui, take_actions};
 
-nsh_widgets::configure("group.com.example.app");
-
-set_ui(
-    "Counter",
-    &serde_json::json!({
-        "v": 1,
-        "root": {
-            "t": "col",
-            "children": [
-                { "t": "text", "text": "{count}" },
-                { "t": "button", "action": "inc:count", "text": "+1" }
-            ]
-        }
-    }),
-)?;
-set_data("Counter", &serde_json::json!({ "count": 0 }))?;
-
-for action in take_actions()? {
-    println!("{:?}", action);
+fn publish() -> Result<(), WidgetError> {
+    configure("group.com.example.app");
+    set_ui(
+        "Counter",
+        &serde_json::json!({
+            "v": 1,
+            "root": {
+                "t": "col",
+                "children": [
+                    { "t": "text", "text": "{count}" },
+                    { "t": "button", "action": "inc:count", "text": "+1" }
+                ]
+            }
+        }),
+    )?;
+    set_data("Counter", &serde_json::json!({ "count": 0 }))?;
+    for action in take_actions()? {
+        println!("{action}");
+    }
+    Ok(())
 }
 ```
 

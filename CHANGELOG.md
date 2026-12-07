@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- NSH 0.8.1. The nshm is the repository root: the Rust crate at the root, the TSX modules in `tsx/`, the Rust tests in `tests/`, the TSX example and `nsh test` suite in `examples/tsx-app`, the demo in `examples/demo`, and the Rust example in `examples/rust-app`. `nsh add nsh-widgets` needs 0.8.1 or later.
+- NSH 0.8.1. The nshm stays at the repository root; the TSX modules moved to `tsx/`, the Rust tests to `tests/`, the TSX example and `nsh test` suite to `examples/tsx-app`, the demo to `examples/demo`, and the Rust example to `examples/rust-app`. `nsh add nsh-widgets` needs 0.8.1 or later.
 
 ## [0.4.1] - 2026-11-24
 
