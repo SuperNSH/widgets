@@ -3,7 +3,7 @@ unset DISPLAY
 export LIBGL_ALWAYS_SOFTWARE=1 GSETTINGS_BACKEND=keyfile DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS
 rm -rf /tmp/probe && mkdir -p /tmp/probe
 E="['probe@test'"
-for k in dashboard tasks agenda steps kinds ghost; do E="$E,'dev.supernsh.widgets.gallery.$k@widgets.supernsh.dev'"; done
+for k in dashboard tasks agenda steps kinds ghost; do E="$E,'dev.supernsh.widgets.demo.$k@widgets.supernsh.dev'"; done
 gsettings set org.gnome.shell disable-user-extensions false
 gsettings set org.gnome.shell enabled-extensions "$E]"
 gsettings set org.gnome.shell welcome-dialog-last-shown-version 99

@@ -5,10 +5,10 @@ import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 const sleep = ms => new Promise(r => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { r(); return GLib.SOURCE_REMOVE; }));
-const id = k => `dev.supernsh.widgets.gallery.${k}@widgets.supernsh.dev`;
+const id = k => `dev.supernsh.widgets.demo.${k}@widgets.supernsh.dev`;
 const all = (a, f, out = []) => { if (f(a)) out.push(a); for (const c of a.get_children?.() ?? []) all(c, f, out); return out; };
 const texts = a => all(a, x => x instanceof St.Label).map(l => l.text);
-const data = k => JSON.parse(new TextDecoder().decode(GLib.file_get_contents(`${GLib.get_user_data_dir()}/nsh-widgets/dev.supernsh.widgets.gallery/nsh/widgets/${k}/data.json`)[1])).data;
+const data = k => JSON.parse(new TextDecoder().decode(GLib.file_get_contents(`${GLib.get_user_data_dir()}/nsh-widgets/dev.supernsh.widgets.demo/nsh/widgets/${k}/data.json`)[1])).data;
 const out = {};
 const shot = async n => {
     try {
