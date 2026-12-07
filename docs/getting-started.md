@@ -1,8 +1,8 @@
 # Getting started
 
-This adds a home-screen widget to an NSH TSX app. The steps match [`examples/gallery`](../examples/gallery), which is the working reference.
+This adds a home-screen widget to an NSH TSX app. The steps match [`examples/demo`](../examples/demo), which is the working reference.
 
-Before you start, check [Requirements](../README.md#requirements): the NSH 0.6.0 and 0.6.1 releases have no `nsh add` and cannot package widgets; you need NSH 0.8.0 or later.
+Before you start, check [Requirements](../README.md#requirements): the NSH 0.6.0 and 0.6.1 releases have no `nsh add` and cannot package widgets; you need NSH 0.8.1 or later.
 
 ## 1. Add the library
 
@@ -20,7 +20,7 @@ nsh add nsh-widgets
 }
 ```
 
-`nsh add github:SuperNSH/widgets` installs the same from the repository's version tags. To work on the library itself, point at a checkout instead: `{ "path": "../widgets" }` (the gallery uses `"../.."`).
+`nsh add github:SuperNSH/widgets` installs the same from the repository's version tags. To work on the library itself, point at a checkout instead: `{ "path": "../widgets" }` (the demo uses `"../.."`).
 
 The repository root is the nshm. It brings the TSX modules `nsh-widgets`, `nsh-widgets/base` and `nsh-widgets/kit` (its `nsh.json` `exports`), the native module they call (`nsh-widgets/native`), the Swift bridge for Apple targets, and the Android AAR (renderer, layouts, icons, provider slots, action receiver, configure screen, Quick Settings tile slots).
 
@@ -42,11 +42,11 @@ nsh-widgets init                 # App Group defaults to group.<nsh.json id>
 nsh-widgets init --group group.com.example.app
 ```
 
-`init` writes a starter `widgets.json` beside `nsh.json` with one kind, `Counter`. The start of the gallery's ([full file](../examples/gallery/widgets.json)):
+`init` writes a starter `widgets.json` beside `nsh.json` with one kind, `Counter`. The start of the demo's ([full file](../examples/demo/widgets.json)):
 
 ```json
 {
-  "appGroup": "group.dev.supernsh.widgets.gallery",
+  "appGroup": "group.dev.supernsh.widgets.demo",
   "widgets": [
     { "kind": "Counter", "name": "Counter", "description": "A number the app sets and the widget's buttons change.", "families": ["small", "medium"] },
     { "kind": "Dashboard", "name": "Dashboard", "description": "Progress, a bar chart and icons.", "families": ["large"], "android": { "cells": [4, 3] } },
@@ -78,7 +78,7 @@ Fields (from [`config.rs`](../crates/nsh-widgets-cli/src/config.rs); unknown fie
 
 ## 4. Write the widget
 
-A widget is a function that returns a tree. The gallery's counter, [`widgets/counter.ts`](../examples/gallery/widgets/counter.ts):
+A widget is a function that returns a tree. The demo's counter, [`widgets/counter.ts`](../examples/demo/widgets/counter.ts):
 
 ```ts
 // The counter, written with kit components. No platform code here.
@@ -100,7 +100,7 @@ export function counterWidget(platform: string) {
 }
 ```
 
-For the iOS lock screen, pass a smaller tree as `accessory` (the gallery's Steps widget):
+For the iOS lock screen, pass a smaller tree as `accessory` (the demo's Steps widget):
 
 ```ts
 Widgets.setUi("Steps", stepsWidget(), {
@@ -112,7 +112,7 @@ Widgets.setUi("Steps", stepsWidget(), {
 
 ## 5. Publish the tree and feed data
 
-From the gallery's [`App.tsx`](../examples/gallery/App.tsx):
+From the demo's [`App.tsx`](../examples/demo/App.tsx):
 
 ```ts
 import { Widgets } from "nsh-widgets";
@@ -209,7 +209,7 @@ iOS 16.2 and later. List the kinds in `widgets.json` and run `build`:
 "activities": ["Order"]
 ```
 
-An activity kind needs no entry in `widgets`; it needs a snapshot. The gallery's Order ([`widgets/demos.ts`](../examples/gallery/widgets/demos.ts), [`App.tsx`](../examples/gallery/App.tsx)):
+An activity kind needs no entry in `widgets`; it needs a snapshot. The demo's Order ([`widgets/demos.ts`](../examples/demo/widgets/demos.ts), [`App.tsx`](../examples/demo/App.tsx)):
 
 ```ts
 Widgets.setUi("Order", orderActivity(), { accessory: orderAccessory() });
@@ -255,11 +255,11 @@ Widgets.update("Weather", {
 List("gap-2 grow", "events", Row("gap-2", Text("text-xs", "{item.time}"), Text("text-sm", "{item.title}")), 12)
 ```
 
-draws the item tree once per object in `data.events`, filling `{item.field}` from that object (the gallery's Agenda). The last argument is `max`, 8 by default. Android 12+ draws a real scrolling list of every item; one list per widget scrolls, and later lists in the same widget are drawn static. Older Android, iOS and macOS draw the first `max` items, since WidgetKit cannot scroll. KDE scrolls through the first `max`. Items are for reading: buttons inside an item are not supported. [ir.md](ir.md#list) has the details.
+draws the item tree once per object in `data.events`, filling `{item.field}` from that object (the demo's Agenda). The last argument is `max`, 8 by default. Android 12+ draws a real scrolling list of every item; one list per widget scrolls, and later lists in the same widget are drawn static. Older Android, iOS and macOS draw the first `max` items, since WidgetKit cannot scroll. KDE scrolls through the first `max`. Items are for reading: buttons inside an item are not supported. [ir.md](ir.md#list) has the details.
 
 ## Controls
 
-Controls are small buttons and switches outside the widget: iOS 18 Control Center and lock-screen controls, and Android Quick Settings tiles. Each reads and changes one kind's data. The gallery's:
+Controls are small buttons and switches outside the widget: iOS 18 Control Center and lock-screen controls, and Android Quick Settings tiles. Each reads and changes one kind's data. The demo's:
 
 ```json
 "controls": [

@@ -1,5 +1,5 @@
 {
-  "appGroup": "group.dev.supernsh.widgets.gallery",
+  "appGroup": "group.dev.supernsh.widgets.demo",
   "widgets": [
     {
       "kind": "Counter",

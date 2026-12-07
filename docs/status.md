@@ -1,6 +1,6 @@
 # Status
 
-Verified on 23 and 24 November 2026 with the gallery example ([`examples/gallery`](../examples/gallery)). Screenshots are under [`evidence/`](evidence/). The current version is 0.4.1, which is 0.4.0 published on crates.io; 0.4.0 has its own section [below](#24-november-2026-040).
+Verified on 23 and 24 November 2026 with the demo ([`examples/demo`](../examples/demo)). Screenshots are under [`evidence/`](evidence/). The current version is 0.4.1, published on crates.io. 0.4.0 has its own section [below](#24-november-2026-040).
 
 ## Summary
 
@@ -25,7 +25,7 @@ Verified on 23 and 24 November 2026 with the gallery example ([`examples/gallery
 
 ## iOS 27 simulator
 
-The gallery was packaged by NSH main with the extension and installed on an iPhone simulator.
+The demo was packaged by NSH main with the extension and installed on an iPhone simulator.
 
 - The app published all four kinds: [app-published.png](evidence/ios/app-published.png) shows "widgets published" and Count 0.
 - The widget gallery listed the kinds. Counter: [gallery-counter.png](evidence/ios/gallery-counter.png). Dashboard, with the gradient banner, progress bar, bar chart and icons: [gallery-dashboard.png](evidence/ios/gallery-dashboard.png).
@@ -39,14 +39,14 @@ The `data.json` and `actions.jsonl` contents were read from the App Group contai
 - The app published the kinds: [app-published.png](evidence/android/app-published.png).
 - The launcher's widget picker listed "Counter, Dashboard, Tasks, Focus timer" under Widget Gallery: [picker-kinds.png](evidence/android/picker-kinds.png).
 - Counter placed at 0: [home-counter-0.png](evidence/android/home-counter-0.png). Two `+1` presses with the app idle: [home-counter-after-widget-presses.png](evidence/android/home-counter-after-widget-presses.png) shows 2.
-- The app then showed Count 2: [app-after-widget-presses.png](evidence/android/app-after-widget-presses.png). Its press line reads "1 widget presses: Counter inc:count": the app was running, so `onChange` drained the first press live and that line showed only the latest batch. The gallery now prints a running total.
+- The app then showed Count 2: [app-after-widget-presses.png](evidence/android/app-after-widget-presses.png). Its press line reads "1 widget presses: Counter inc:count": the app was running, so `onChange` drained the first press live and that line showed only the latest batch. The demo now prints a running total.
 - "+1 from app" redrew the widget to 3 with "set in the Android app": [home-counter-after-app-press.png](evidence/android/home-counter-after-app-press.png).
 - Tasks: toggling t2 in the widget turned its switch on ([home-tasks-toggled.png](evidence/android/home-tasks-toggled.png)); the app showed tasks ☑ ☑ ☐ and "Tasks toggle:t2" ([app-tasks-synced.png](evidence/android/app-tasks-synced.png)).
 - The Focus timer's stopwatch moved from 04:03 to 04:07 with the app idle. No screenshot of this is saved.
 
 ## 24 November 2026: 0.1.0
 
-The library moved to the repository root and the gallery now imports `nsh-widgets`, `nsh-widgets/base` and `nsh-widgets/kit` by name; `nsh check` type-checks it (a planted type error in `widgets/counter.ts` failed the check).
+The library moved to the repository root and the demo now imports `nsh-widgets`, `nsh-widgets/base` and `nsh-widgets/kit` by name; `nsh check` type-checks it (a planted type error in `widgets/counter.ts` failed the check).
 
 - iOS: the widget gallery listed six kinds. Steps draws its diagonal gradient, progress and number: [gallery-steps-gradient.png](evidence/ios/gallery-steps-gradient.png). Icons draws all 21 icons on a horizontal gradient: [gallery-icons.png](evidence/ios/gallery-icons.png). The placed Counter and Focus timer kept drawing with the new padding rules.
 - Android: Icons placed on the home screen, with the gradient drawn as a bitmap and all 21 vector icons: [home-icons-gradient.png](evidence/android/home-icons-gradient.png). Dashboard placed, its banner row drawing a rounded blue-to-violet gradient: [home-dashboard-gradient.png](evidence/android/home-dashboard-gradient.png).
@@ -55,7 +55,7 @@ The library moved to the repository root and the gallery now imports `nsh-widget
 
 ## 24 November 2026: 0.2.0
 
-The gallery gained Agenda (a list of 12 events), Weather (options Karachi, London, Tokyo), the Order Live Activity, and two controls: "Ship it" (a toggle on Tasks' `t1`) and "Count +1" (`inc:count` on Counter).
+The demo gained Agenda (a list of 12 events), Weather (options Karachi, London, Tokyo), the Order Live Activity, and two controls: "Ship it" (a toggle on Tasks' `t1`) and "Count +1" (`inc:count` on Counter).
 
 ### iOS 27 simulator
 
@@ -73,7 +73,7 @@ The gallery gained Agenda (a list of 12 events), Weather (options Karachi, Londo
 
 ### KDE Plasma 5.27 (Ubuntu 24.04, `plasmoidviewer`)
 
-Plasma 5 plasmoids made with `nsh-widgets plasmoid KIND --group NAME --plasma 5`, reading a store with the gallery's data.
+Plasma 5 plasmoids made with `nsh-widgets plasmoid KIND --group NAME --plasma 5`, reading a store with the demo's data.
 
 - Dashboard drew the gradient banner ("Today", "9039 steps"), "Goal 10000", 90%, the progress bar, the bar chart, the star and flame glyphs, "12 day streak", "407 kcal" and the two buttons ([dashboard.jpg](evidence/kde/dashboard.jpg)).
 - "+1 day" raised the streak to 13 in the store and queued an event in `actions.jsonl` ([dashboard-after-button.jpg](evidence/kde/dashboard-after-button.jpg)).
@@ -87,13 +87,13 @@ The Ubuntu machine's clock in these screenshots reads 23 November, 21:22 to 21:2
 - macOS rendering of options and lists. The Mac extension builds with the generated option intents; nothing was placed on a Mac.
 - A full Plasma session: both KDE forms were seen only in `plasmoidviewer`. The panel form was broken in 0.2.0; in 0.2.1, with a hand-written Steps tree, it drew the `accessory` tree and followed the data on Plasma 5.27 and 6.3, and on 5.27 a click opened the full widget ([panel-opened.png](evidence/kde/panel-opened.png); the viewer paints no panel behind it, so the text is dark on black).
 - GNOME: no host in 0.2; 0.3.0 adds one.
-- Physical iPhone and Android devices: none was connected, and `nsh-widgets doctor --app` on the gallery reported no provisioning profiles for the app or its extension.
+- Physical iPhone and Android devices: none was connected, and `nsh-widgets doctor --app` on the demo reported no provisioning profiles for the app or its extension.
 
 ## 24 November 2026: 0.3.0
 
 ### GNOME Shell 48.7 (Debian 13, nested)
 
-`gnome-shell --nested --wayland --no-x11` in a chroot on an Ubuntu 24.04 cloud machine, software rendering, with extensions written by `nsh-widgets gnome` and a store with the gallery's data. Steps and Kinds (timers, a clock, `rotate`, an `open:` button, an unknown node) were hand-written trees.
+`gnome-shell --nested --wayland --no-x11` in a chroot on an Ubuntu 24.04 cloud machine, software rendering, with extensions written by `nsh-widgets gnome` and a store with the demo's data. Steps and Kinds (timers, a clock, `rotate`, an `open:` button, an unknown node) were hand-written trees.
 
 - Dashboard's popup drew the gradient banner, the progress bar, the bars, the glyphs and the buttons. "+1 day" raised the streak from 13 to 14 in the store and the popup, and queued the event in `actions.jsonl` ([dashboard-after-press.png](evidence/gnome/dashboard-after-press.png)). The bar drew Steps' `accessory` tree.
 - Tasks: "Update the plan" turned on in the popup and the store ([tasks-toggled.png](evidence/gnome/tasks-toggled.png)).
@@ -159,7 +159,7 @@ The renderer was split into shared files, so the probe ran again on all seven ve
 | Command | Result |
 |---|---|
 | `cargo test --workspace` | 10 store tests ([`tests/store.rs`](../tests/store.rs)) and 19 CLI tests ([`tests.rs`](../crates/nsh-widgets-cli/src/tests.rs)) pass. |
-| `nsh test` in `packages/nsh-widgets` | 15 tests pass: 12 in [`base.test.ts`](../packages/nsh-widgets/tests/base.test.ts), 3 in [`kit.test.ts`](../packages/nsh-widgets/tests/kit.test.ts). |
+| `nsh test` in `examples/tsx-app` | 15 tests pass: 12 in [`base.test.ts`](../examples/tsx-app/tests/base.test.ts), 3 in [`kit.test.ts`](../examples/tsx-app/tests/kit.test.ts). |
 | `scripts/check-aar.sh` | The committed AAR matches its sources; a planted extra drawable made it fail, and so did an edit to a Java file (it compares a hash of the sources). |
 
 Output: [cargo-test.txt](evidence/tests/cargo-test.txt), [nsh-test.txt](evidence/tests/nsh-test.txt). Each suite was seen to fail once against deliberately broken code: in 0.1.0 the action inbox, the `nsh.json` writer, the action check in `base.ts` and the toggle in the text renderer; in 0.2.0 removing `list` from the store's node types, dropping the tile entries from the generated Android manifest, and one break for each other new test ([fail-once-0.2.0.txt](evidence/tests/fail-once-0.2.0.txt)). The 0.4.0 test was seen to fail five ways ([fail-once-0.4.0.txt](evidence/tests/fail-once-0.4.0.txt)) and the 0.3.0 test five ([fail-once-0.3.0.txt](evidence/tests/fail-once-0.3.0.txt)). The Swift, Java, QML, St and GTK renderers are covered only by the runs above. CI is defined in `.github/workflows/ci.yml`.
@@ -182,4 +182,4 @@ Output: [cargo-test.txt](evidence/tests/cargo-test.txt), [nsh-test.txt](evidence
 
 - Tag `v0.1.0` on `fe8cb17`. In a blank app, `nsh add github:SuperNSH/widgets@^0.1` resolved to 0.1.0 at that commit, `nsh check` type-checked imports of `nsh-widgets` and `nsh-widgets/kit`, `nsh-widgets init` and `build` ran, and `nsh package` built both the Android APK (54 `nsh_widgets` entries) and the iOS simulator app (with `NshWidgets.appex`). On the emulator the installed APK registered `NshWidgetProvider$Slot1` as a widget provider.
 - [Release v0.1.0](https://github.com/SuperNSH/widgets/releases/tag/v0.1.0) carries `nsh-widgets` for aarch64 and x86_64 macOS, x86_64 Linux and x86_64 Windows, each with a SHA-256 file. The aarch64 macOS archive was downloaded, checked against its SHA-256 and run (`help`, `show`).
-- CI on `fe8cb17`: run https://github.com/SuperNSH/widgets/actions/runs/45248139253 passed all 13 jobs: format; rust on ubuntu, macos and windows; clippy for aarch64-apple-ios, aarch64-apple-ios-sim, aarch64-linux-android and wasm32-unknown-unknown; the AAR check; the extension build on macOS; the gallery type-check on NSH nightly; and the TypeScript checks.
+- CI on `fe8cb17`: run https://github.com/SuperNSH/widgets/actions/runs/45248139253 passed all 13 jobs: format; rust on ubuntu, macos and windows; clippy for aarch64-apple-ios, aarch64-apple-ios-sim, aarch64-linux-android and wasm32-unknown-unknown; the AAR check; the extension build on macOS; the demo type-check on NSH nightly; and the TypeScript checks.

@@ -1,22 +1,17 @@
 # nsh-widgets
 
-Home-screen widgets for Native Shell (NSH) apps.
+Home-screen widgets for [Native Shell](https://nsh.dev) apps, in Rust and in TSX. The app describes each widget once, as a tree of primitives (Widget Tree IR v1), and feeds it data. A generic renderer draws that tree natively:
 
-The app describes each widget once, as a tree of primitives (Widget Tree IR v1), and feeds it data. You write the tree in TSX with `nsh-widgets/base` and `nsh-widgets/kit`, or as JSON from Rust. A generic renderer draws it natively:
+- iOS and macOS: SwiftUI in a WidgetKit extension, built by `nsh-widgets build`.
+- Android: RemoteViews from Java in the crate's AAR.
+- KDE Plasma: a generated plasmoid whose QML renderer draws the same tree.
+- GNOME Shell and Cinnamon: a generated extension and desklet, drawn with St.
+- X11 desktops and Wayland compositors with layer-shell: a generated GTK 3 window that stays under other windows.
+- Terminals and Waybar: `nsh-widgets show` prints a widget as text or JSON.
 
-- iOS and macOS: SwiftUI in a WidgetKit extension. The renderer is one Swift file, [`crates/nsh-widgets-cli/renderer/NshWidgets.swift`](crates/nsh-widgets-cli/renderer/NshWidgets.swift), compiled into the app's extension by `nsh-widgets build`. iOS lock-screen widgets (circular, rectangular, inline) take a smaller tree of their own.
-- Android: RemoteViews, from Java in the crate's AAR ([`android/`](android/)).
-- KDE Plasma: a generated plasmoid whose QML renderer ([`crates/nsh-widgets-cli/plasma/NshNode.qml`](crates/nsh-widgets-cli/plasma/NshNode.qml)) draws the same tree.
-- GNOME Shell: a generated extension ([`crates/nsh-widgets-cli/js/st.js`](crates/nsh-widgets-cli/js/st.js)) draws the small tree in the top bar and the full tree in its popup.
-- Cinnamon: a generated desklet, on the GNOME renderer.
-- Other X11 desktops, and Wayland compositors with layer-shell (sway, Hyprland and others): a generated GTK 3 window under the other windows.
-- Terminals and Linux status bars: `nsh-widgets show` prints a widget as text or Waybar JSON.
+The same trees drive iOS Live Activities. Widgets can offer a choice of values, draw lists, and add iOS 18 Control Center controls and Android Quick Settings tiles bound to a widget's data. Widget buttons change the data without the app; the app drains the presses later or listens for them.
 
-The same trees drive iOS Live Activities (lock screen and Dynamic Island). Widgets can offer the user a choice of values (an edit sheet on iOS and macOS, a configure screen on Android), draw lists (scrolling on Android 12+ and KDE), and an app can add iOS 18 Control Center controls and Android Quick Settings tiles bound to a widget's data.
-
-Widget buttons change the data without the app. On Apple platforms a button runs an App Intent in the extension; on Android it sends a broadcast to a non-exported receiver in the app's process. The app reads the presses later, or hears them live.
-
-Part of the SuperNSH set of optional NSH libraries. Repository: https://github.com/SuperNSH/widgets
+`docs/ir.md` defines the tree, `docs/capabilities.md` lists what each renderer draws, and `docs/decisions.md` says why it is built this way.
 
 ## Install
 
@@ -26,70 +21,89 @@ In the app's directory:
 nsh add nsh-widgets
 ```
 
-That lists it in `nsh.json` and pins it in `nsh.lock`:
+Needs NSH 0.8.1 or later. The TSX imports are `nsh-widgets`, `nsh-widgets/base` and `nsh-widgets/kit`.
 
-```json
-"dependencies": {
-  "nsh-widgets": "^0.4.1"
-}
-```
-
-`nsh add github:SuperNSH/widgets` installs the same from the repository's version tags.
-
-The repository root is the nshm: a Rust crate with a `#[native_module]` and an `nsh.json` whose `exports` give TSX the `nsh-widgets`, `nsh-widgets/base` and `nsh-widgets/kit` modules.
-
-The `nsh-widgets` command builds the extensions. Download it from the [releases](https://github.com/SuperNSH/widgets/releases), or:
+The `nsh-widgets` command builds the extensions and the per-app Android library:
 
 ```sh
 cargo install nsh-widgets-cli
+nsh-widgets doctor
 ```
 
-[docs/getting-started.md](docs/getting-started.md) walks through the rest.
+## Try the demo
 
-## Status
+The demo in `examples/demo` has eight kinds (Counter, Dashboard, Focus timer, Tasks, Steps, Icons, Agenda, Weather), the Order Live Activity and two controls. Open it on the web at https://supernsh.github.io/widgets/, or download a build of the latest `master`:
 
-Version 0.4.1. Verified on 23 and 24 November 2026; details and screenshots in [docs/status.md](docs/status.md).
+| Platform | Download |
+|---|---|
+| macOS (Apple silicon) | [widgets-demo-macos-arm64.zip](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-macos-arm64.zip) |
+| macOS (Intel) | [widgets-demo-macos-x86_64.zip](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-macos-x86_64.zip) |
+| Linux x86_64 | [widgets-demo-linux-x86_64.tar.gz](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-linux-x86_64.tar.gz) |
+| Linux arm64 | [widgets-demo-linux-arm64.tar.gz](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-linux-arm64.tar.gz) |
+| Windows x86_64 | [widgets-demo-windows-x86_64.zip](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-windows-x86_64.zip) |
+| Windows arm64 | [widgets-demo-windows-arm64.zip](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-windows-arm64.zip) |
+| iOS simulator | [widgets-demo-ios-simulator.zip](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-ios-simulator.zip) |
+| Android (arm64) | [widgets-demo-android.apk](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-android.apk) |
+| Web (static site) | [widgets-demo-web.tar.gz](https://github.com/SuperNSH/widgets/releases/latest/download/widgets-demo-web.tar.gz) |
 
-- **iOS 27 simulator**: the gallery's kinds list in the widget gallery and draw on the home screen; widget presses reach the app. Lock-screen widgets were placed and drawn ([screenshot](docs/evidence/ios/lock-screen-placed.png)). The Order Live Activity started from the app and showed in the compact and expanded Dynamic Island and as a lock-screen banner, and an update moved it to "On the way". The Weather edit sheet offered Karachi, London and Tokyo, and London drew London's data. The Agenda list drew 12 items. Both controls listed in the Control Center gallery; Count +1 placed there moved the Counter widget to 5.
-- **Android 17 (API 37) emulator**: the Agenda list drew all 12 items and scrolled when the widget was made smaller. Weather's configure screen switched it to Tokyo. The Quick Settings tiles changed Counter and toggled a task, and the app received the presses.
-- **KDE Plasma 5.27 and 6.3** (both in a full session and in `plasmoidviewer`; Ubuntu 24.04 and Debian 13): Dashboard, Tasks and Agenda drew from the app's store; a button raised the streak and queued an event, a task toggled, the list scrolled and kept its place. In a panel it draws the small tree (fixed in 0.2.1).
-- **macOS**: 0.1.0's Tasks, Dashboard and Focus timer render on the desktop ([screenshot](docs/evidence/macos/tasks-dashboard.png)). The 0.2.0 extension builds with options; their rendering on a Mac is unverified.
-- **GNOME Shell 45 to 51** (headless, driven by a probe; 48.7 also nested, with a pointer): Dashboard, Tasks and Agenda drew from the store; a button raised the streak, a task toggled, the list scrolled and kept its place, and the popup followed the light or dark setting. A full GNOME session is unverified.
-- **Cinnamon 6.0, 6.4 and 6.6**: drawing, a button, a toggle, the list scrolled, dark while running, removed and added back.
-- **X11 (Xfce) and layer-shell (sway, KWin, labwc)**: the same, with the window staying under others. Hyprland and COSMIC have layer-shell but were not run.
-- **Windows, and Wayland compositors without layer-shell**: no widget host. `nsh-widgets show --group NAME --follow` prints a widget for a terminal or, with `--format waybar`, for Waybar.
-- **Physical iPhone and Android devices**: not tested.
+- **macOS:** the app is signed ad hoc, not notarized. Clear the browser quarantine before opening it: `xattr -dr com.apple.quarantine <the unzipped .app>`.
+- **iOS simulator:** an arm64 simulator build, so it needs Xcode with an iOS simulator runtime on an Apple silicon Mac. Unzip and install it on a booted simulator with `xcrun simctl install booted <the unzipped .app>`.
 
-Tests: `cargo test --workspace` runs 10 store tests and 21 CLI tests; `nsh test` in `packages/nsh-widgets` runs 15 TS tests. Output is in `docs/evidence/tests/`. Each suite was seen to fail once against deliberately broken code. CI runs format, clippy and tests on Linux, macOS and Windows, cross-checks iOS, Android and web, checks the committed Android AAR against its sources, builds the gallery's widget extensions on macOS, type-checks the gallery with NSH 0.8.0, generates a Plasma 5 and a Plasma 6 plasmoid, a GNOME extension, a Cinnamon desklet and a desktop window (without loading them), and runs the TS checks.
+## Install and use it in Rust
 
-Not in this release:
+Add the crate to `Cargo.toml`:
 
-- A Windows widget host and a COSMIC applet; `show` covers terminals and Waybar
-- Runs on physical devices
-- An npm release
+```toml
+[dependencies]
+nsh-widgets = "0.4"
+```
 
-## Requirements
+```rust
+use nsh_widgets::{WidgetError, configure, set_data, set_ui, take_actions};
 
-- NSH 0.8.0 or later. It needs `ios.extensions` and `macos.extensions` in `nsh.json`, `android.libraries`, and the AAR manifest merge. The 0.6.0 and 0.6.1 releases have none of these.
-- For Apple targets: macOS with Xcode 26 or later, including `appintentsmetadataprocessor`. Tested with Xcode 27.0 (27A266a). `nsh-widgets doctor` checks the tools.
-- Android API 26 or later. Switches, light and dark colours, corner radius, icon sizing and scrolling lists need API 31.
-- Live Activities need iOS 16.2 or later; controls need iOS 18.
-- KDE Plasma 5 or 6 with `kpackagetool5` or `kpackagetool6`, and the `nsh-widgets` binary on the machine the plasmoid runs on.
-- GNOME Shell 45 to 51, Cinnamon 6, or GJS with GTK 3 (and gtk-layer-shell on Wayland) for the window; each needs the `nsh-widgets` binary on the machine it runs on.
+fn publish() -> Result<(), WidgetError> {
+    configure("group.com.example.app");
+    set_ui(
+        "Counter",
+        &serde_json::json!({
+            "v": 1,
+            "root": {
+                "t": "col",
+                "children": [
+                    { "t": "text", "text": "{count}" },
+                    { "t": "button", "action": "inc:count", "text": "+1" }
+                ]
+            }
+        }),
+    )?;
+    set_data("Counter", &serde_json::json!({ "count": 0 }))?;
+    for action in take_actions()? {
+        println!("{action}");
+    }
+    Ok(())
+}
+```
 
-## Layout
+On Apple platforms `configure` sets the App Group; an app packaged by `nsh-widgets build` can also read it from its Info.plist. Elsewhere, `NSH_WIDGETS_DIR` names the store root, and the default is the user's data directory. `Store` exposes the same store directly when an app wants its own path.
 
-- `src/`, `swift/`, `android/`, `build.rs`, `Cargo.toml`, `nsh.json` (repo root): the nshm. The shared store, the Rust API, the TSX native module `nsh-widgets/native`, the Swift bridge, JNI for Android, and the Android AAR with its sources.
-- `packages/nsh-widgets/`: the TypeScript the nshm exports. `base` (primitives and the class resolver), `kit` (styled components built from base), and the `Widgets` API, with its tests.
-- `crates/nsh-widgets-cli/`: the `nsh-widgets` command (`init`, `build`, `check`, `preview`, `show`, `apply`, `plasmoid`, `gnome`, `cinnamon`, `window`, `doctor`), the Swift renderer and Live Activity it compiles into each app's extension (`renderer/`), the KDE Plasma QML (`plasma/`) the GNOME Shell extension (`gnome/`), the Cinnamon desklet (`cinnamon/`), the desktop window (`window/`), and the JavaScript renderers those three share (`js/`).
-- `examples/gallery/`: an NSH TSX app with eight kinds (Counter, Dashboard, Focus timer, Tasks, Steps, Icons, Agenda, Weather), the Order Live Activity and two controls.
-- `scripts/`: `build-aar.sh` rebuilds the AAR; `check-aar.sh` checks the committed one matches its sources; `gnome-probe/` drives the GNOME extensions inside a headless GNOME Shell.
-- `docs/`: [getting-started.md](docs/getting-started.md), [ir.md](docs/ir.md), [capabilities.md](docs/capabilities.md), [decisions.md](docs/decisions.md), [status.md](docs/status.md), and `evidence/`.
-- `site/`: the project page, https://supernsh.github.io/widgets/
+## Install and use it in TSX
 
-## Quick look
+After `nsh add nsh-widgets`, import as below. From a local checkout instead, add a path dependency in the app's `nsh.json`:
 
-A widget in TSX, from [`examples/gallery/widgets/counter.ts`](examples/gallery/widgets/counter.ts):
+```json
+{
+  "name": "My app",
+  "id": "com.example.app",
+  "version": "0.1.0",
+  "build": 1,
+  "entry": "App.tsx",
+  "dependencies": {
+    "nsh-widgets": { "path": "path/to/widgets" }
+  }
+}
+```
+
+A widget in TSX, from `examples/demo/widgets/counter.ts`:
 
 ```ts
 import { ActionButton, ButtonRow, Card, Gap, Header, LinkButton, Stat } from "nsh-widgets/kit";
@@ -100,44 +114,79 @@ Card(
   Stat("{count}", "{label}"),
   Gap(),
   ButtonRow(
-    [ActionButton("+1", "inc:count"), ActionButton("−1", "dec:count", { variant: "secondary" })],
+    [ActionButton("+1", "inc:count"), ActionButton("-1", "dec:count", { variant: "secondary" })],
     LinkButton("Open", "nshwidgets://widget/Counter", { hide: "small:hidden" }),
   ),
 );
 ```
 
-Published and fed from the app ([`examples/gallery/App.tsx`](examples/gallery/App.tsx)):
+Published and fed from the app (`examples/demo/App.tsx`):
 
 ```ts
 import { Widgets } from "nsh-widgets";
 
 Widgets.setUi("Counter", counterWidget(here), { url: "nshwidgets://widget/Counter" });
 Widgets.update("Counter", { count: 0, label: "tap +1 in the widget" });
-Widgets.onChange("Counter", (d) => {
-  if (typeof d.count === "number") count.set(d.count);
+Widgets.onChange("Counter", (data) => {
+  if (typeof data.count === "number") count.set(data.count);
 });
 ```
 
-A Live Activity uses the same trees (the gallery's Order, in [`widgets/demos.ts`](examples/gallery/widgets/demos.ts)):
+`examples/tsx-app` holds the TSX example and the pure `nsh test` suite. `examples/rust-app` is the Rust example and its headless test.
 
-```ts
-Widgets.setUi("Order", orderActivity(), { accessory: orderAccessory() });
-Widgets.startActivity("Order", { order: "#1042", status: "Confirmed", progress: 0.25, eta: Date.now() + 20 * 60 * 1000 });
-```
+## Layout
 
-From Rust:
+- `src/`: the Rust crate and native module: the store, the public API, `NativeWidgets`, and platform bridges.
+- `tsx/`: the TypeScript modules the root `nsh.json` exports: `base` (primitives and the class resolver), `kit` (styled components built from base), and the `Widgets` API.
+- `tests/`: Rust integration tests for the store.
+- `crates/nsh-widgets-cli/`: the `nsh-widgets` command, the Swift renderer and Live Activity sources it compiles into each app, the KDE Plasma QML, the GNOME/Cinnamon/window JavaScript, and the shared JS renderers.
+- `examples/demo/`: the user-facing demo packaged for all nine targets.
+- `examples/tsx-app/`: the TSX example and `nsh test` suite.
+- `examples/rust-app/`: the Rust example and `nsh_testing::Headless` test.
+- `android/`, `swift/`, `build.rs`: the committed AAR, its Java sources and resources, the Swift bridge, and the Apple build hook.
+- `scripts/`: `build-aar.sh`, `check-aar.sh`, `check-nsh-add.sh`, `publish-crates.sh`, `release.sh`, and `gnome-probe/`.
+- `docs/`: `brief.md`, `getting-started.md`, `ir.md`, `capabilities.md`, `decisions.md`, `status.md`, and `evidence/`.
 
-```rust
-nsh_widgets::update_data("Counter", &serde_json::json!({ "count": 3 }))?;
-```
+## Platform support
 
-Checking a layout without a device:
+| Platform | Widget host |
+|---|---|
+| iOS 15+ / macOS 11+ | WidgetKit extension; lock-screen families and Live Activities on iOS 16.2+; Control Center controls on iOS 18+ |
+| Android API 26+ | RemoteViews; switches, light and dark colours, corner radius, icon sizing and scrolling lists need API 31 |
+| KDE Plasma 5 or 6 | generated plasmoid, desktop and panel forms |
+| GNOME Shell 45 to 51 | generated extension: `accessory` tree in the top bar, `root` in the popup |
+| Cinnamon 6 | generated desklet, on the GNOME renderer |
+| X11 and layer-shell Wayland | generated GTK 3 window kept under other windows |
+| Windows, other Wayland compositors | no widget host; `nsh-widgets show` for terminals and Waybar |
+| Web | no store or widget host |
 
-```sh
-nsh-widgets preview --simulator          # every kind, every size, light and dark, as HTML
-nsh-widgets show Steps --simulator       # as text
-```
+Verified on the iOS 27 simulator, an Android 17 (API 37) emulator, KDE Plasma 5.27 and 6.3, GNOME Shell 45 to 51, Cinnamon 6.0/6.4/6.6, Xfce and sway. Physical iPhone and Android devices are not tested, and the macOS rendering of options and lists is unverified. Details and screenshots are in [docs/status.md](docs/status.md).
 
-## Licence
+## Tests and CI
 
-MIT. See [LICENSE](LICENSE).
+`cargo test --workspace` runs the store and CLI tests; `nsh test` in `examples/tsx-app` runs the TypeScript tests. Output is in `docs/evidence/tests/`. The store and TSX suites were each seen to fail once against deliberately broken code.
+
+CI runs on every push to `master` and on pull requests:
+
+- **Format**: `cargo fmt --all -- --check` for the root and `examples/rust-app`.
+- **Rust** on Linux, macOS and Windows: Clippy with `-D warnings`, the workspace tests, and the `examples/rust-app` clippy and test run.
+- **Package**: `scripts/publish-crates.sh verify` and `scripts/check-nsh-add.sh`, which installs the packaged crate into a fresh TSX app with `nsh add --path` and checks all three exports.
+- **Cross-check** for iOS, the iOS simulator, Android and wasm: Clippy for each target.
+- **Android library**: `scripts/check-aar.sh` rebuilds the AAR from its sources and compares it with the committed one; a stale AAR is uploaded as an artifact.
+- **Apple extension**: builds and checks the demo's iOS simulator and macOS widget extensions with `nsh-widgets build`.
+- **TypeScript**: `nsh check`, `nsh build` with no warnings, and `nsh test` in `examples/tsx-app`, plus `nsh check` in `examples/demo`.
+- **Linux renderers**: generates a Plasma 5 and Plasma 6 plasmoid, a GNOME extension, a Cinnamon desklet and a desktop window, and syntax-checks the JavaScript.
+- **Demo**, on `master` only (or manual dispatch with `demo: true`): packages `examples/demo` for macOS, Linux and Windows (x86_64 and arm64), the iOS simulator, Android and web, then replaces the `latest` release with those nine builds.
+- **Pages**, on `master` only: deploys the web build to https://supernsh.github.io/widgets/.
+
+Nothing here builds on a developer's machine. Compile, test and package in CI, and read the results with `gh run`. `cargo fmt` is the only local command the repo expects.
+
+## Requirements
+
+- NSH 0.8.1 or later, with `ios.extensions`, `macos.extensions` and `android.libraries` support.
+- For Apple targets: macOS with Xcode 26 or later, including `appintentsmetadataprocessor`.
+- KDE Plasma 5 or 6 with `kpackagetool5` or `kpackagetool6`, GNOME Shell 45 to 51, Cinnamon 6, or GJS with GTK 3 and gtk-layer-shell on Wayland. Each host needs the `nsh-widgets` binary on the machine it runs on.
+
+## License
+
+MIT, as in [LICENSE](LICENSE).

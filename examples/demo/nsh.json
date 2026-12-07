@@ -1,8 +1,10 @@
 {
-  "id": "dev.supernsh.widgets.gallery",
-  "name": "Widget Gallery",
+  "id": "dev.supernsh.widgets.demo",
+  "name": "Widget Demo",
   "version": "0.1.0",
-  "build": 3,
+  "build": 1,
+  "entry": "App.tsx",
+  "capabilities": {},
   "schemes": [
     "nshwidgets"
   ],
@@ -14,11 +16,11 @@
   "ios": {
     "entitlements": {
       "com.apple.security.application-groups": [
-        "group.dev.supernsh.widgets.gallery"
+        "group.dev.supernsh.widgets.demo"
       ]
     },
     "infoPlist": {
-      "NshWidgetsAppGroup": "group.dev.supernsh.widgets.gallery",
+      "NshWidgetsAppGroup": "group.dev.supernsh.widgets.demo",
       "NSSupportsLiveActivities": true
     },
     "extensions": [
@@ -27,7 +29,7 @@
         "simulatorPath": ".nsh-widgets/iphonesimulator/NshWidgets.appex",
         "entitlements": {
           "com.apple.security.application-groups": [
-            "group.dev.supernsh.widgets.gallery"
+            "group.dev.supernsh.widgets.demo"
           ]
         }
       }
@@ -36,11 +38,11 @@
   "macos": {
     "entitlements": {
       "com.apple.security.application-groups": [
-        "group.dev.supernsh.widgets.gallery"
+        "group.dev.supernsh.widgets.demo"
       ]
     },
     "infoPlist": {
-      "NshWidgetsAppGroup": "group.dev.supernsh.widgets.gallery"
+      "NshWidgetsAppGroup": "group.dev.supernsh.widgets.demo"
     },
     "extensions": [
       {
@@ -48,7 +50,7 @@
         "entitlements": {
           "com.apple.security.app-sandbox": true,
           "com.apple.security.application-groups": [
-            "group.dev.supernsh.widgets.gallery"
+            "group.dev.supernsh.widgets.demo"
           ]
         }
       }

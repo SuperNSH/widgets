@@ -1,6 +1,6 @@
 [package]
 name = "nsh-widgets"
-description = "Home-screen widgets for Native Shell (NSH) apps: one widget tree, drawn by SwiftUI on iOS and macOS and by RemoteViews on Android."
+description = "Home-screen widgets for Native Shell apps: one tree rendered natively on iOS, Android, and Linux desktops."
 version = "0.4.1"
 edition = "2024"
 license = "MIT"
@@ -9,14 +9,29 @@ authors = ["hmziqrs"]
 build = "build.rs"
 readme = "README.md"
 keywords = ["nshm", "nsh", "widgets", "widgetkit", "android"]
-include = ["Cargo.toml", "build.rs", "src/**", "swift/**", "android/**", "nsh.json", "packages/nsh-widgets/src/**", "README.md", "LICENSE"]
+include = ["/Cargo.toml", "/LICENSE", "/README.md", "/nsh.json", "/src/**", "/tsx/**", "/swift/**", "/android/**", "/build.rs", "/tests/**"]
+
+[package.metadata.nsh.android]
+libraries = ["android/nsh-widgets.aar"]
+
+[workspace]
+members = [".", "crates/nsh-widgets-cli"]
+exclude = ["examples"]
+resolver = "3"
+
+[workspace.package]
+version = "0.4.1"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/SuperNSH/widgets"
+authors = ["hmziqrs"]
 
 [lib]
 name = "nsh_widgets"
 path = "src/lib.rs"
 
 [dependencies]
-nsh-core = "0.8.0"
+nsh-core = "0.8.1"
 serde_json = "1"
 thiserror = "2"
 
@@ -26,17 +41,3 @@ ndk-context = "0.1"
 
 [dev-dependencies]
 tempfile = "3"
-
-[package.metadata.nsh.android]
-libraries = ["android/nsh-widgets.aar"]
-
-[workspace]
-members = [".", "crates/nsh-widgets-cli"]
-resolver = "3"
-
-[workspace.package]
-version = "0.4.1"
-edition = "2024"
-license = "MIT"
-repository = "https://github.com/SuperNSH/widgets"
-authors = ["hmziqrs"]

@@ -126,7 +126,7 @@ function App() {
 
   return (
     <View class="gap-4 p-6 pt-24 bg-neutral-950 flex-1">
-      <Text class="text-xl font-semibold text-white">nsh-widgets gallery</Text>
+      <Text class="text-xl font-semibold text-white">nsh-widgets demo</Text>
       <Text class="text-5xl font-bold text-white">Count: {count()}</Text>
       <View class="flex-row gap-3">
         {button("+1 from app", "bg-blue-600", guarded("count changed", () => bump(1)))}

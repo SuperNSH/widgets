@@ -1,5 +1,5 @@
 import { expect, test } from "nsh/test";
-import { Bars, Button, Col, ICONS, Icon, Link, List, Progress, Rotate, Row, Spacer, Text, Timer, Toggle, setFont, setTheme, snapshot, tw, defaultTheme } from "../src/base";
+import { Bars, Button, Col, ICONS, Icon, Link, List, Progress, Rotate, Row, Spacer, Text, Timer, Toggle, setFont, setTheme, snapshot, tw, defaultTheme } from "nsh-widgets/base";
 
 test("resolves sizes, weights, spacing and radius", () => {
   const unknown: string[] = [];

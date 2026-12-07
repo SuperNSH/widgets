@@ -1,10 +1,8 @@
 {
-  "name": "nsh-widgets",
-  "version": "0.4.1",
-  "nsh": "^0.8.0",
+  "nsh": ">=0.8.1",
   "exports": {
-    "nsh-widgets": "packages/nsh-widgets/src/index.ts",
-    "nsh-widgets/base": "packages/nsh-widgets/src/base.ts",
-    "nsh-widgets/kit": "packages/nsh-widgets/src/kit.ts"
+    "nsh-widgets": "tsx/index.ts",
+    "nsh-widgets/base": "tsx/base.ts",
+    "nsh-widgets/kit": "tsx/kit.ts"
   }
 }
