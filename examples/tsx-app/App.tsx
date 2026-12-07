@@ -1,6 +1,6 @@
 import { mount, Text, View } from "nsh";
-import { snapshot } from "./src/base";
-import { ActionButton, ButtonRow, Card, Header, Stat } from "./src/kit";
+import { snapshot } from "nsh-widgets/base";
+import { ActionButton, ButtonRow, Card, Header, Stat } from "nsh-widgets/kit";
 
 const tree = Card(Header("NSH WIDGETS"), Stat("{count}", "taps"), ButtonRow([ActionButton("+1", "inc:count")]));
 

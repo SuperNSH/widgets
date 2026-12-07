@@ -1,6 +1,6 @@
 import { expect, test } from "nsh/test";
-import { setTheme, type Node } from "../src/base";
-import { ActionButton, ButtonRow, Card, Header, LinkButton, Stat, kitTheme } from "../src/kit";
+import { setTheme, type Node } from "nsh-widgets/base";
+import { ActionButton, ButtonRow, Card, Header, LinkButton, Stat, kitTheme } from "nsh-widgets/kit";
 
 const types = (n: Node): string[] => [n.t, ...(n.children ?? []).flatMap(types)];
 
