@@ -164,7 +164,7 @@ Verified on the iOS 27 simulator, an Android 17 (API 37) emulator, KDE Plasma 5.
 
 ## Tests and CI
 
-`cargo test --workspace` runs the store and CLI tests; `nsh test` in `examples/tsx-app` runs the TypeScript tests. Output is in `docs/evidence/tests/`. Each suite was seen to fail once against deliberately broken code.
+`cargo test --workspace` runs the store and CLI tests; `nsh test` in `examples/tsx-app` runs the TypeScript tests. Output is in `docs/evidence/tests/`. The store and TSX suites were each seen to fail once against deliberately broken code.
 
 CI runs on every push to `master` and on pull requests:
 
