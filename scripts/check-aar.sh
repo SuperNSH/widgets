@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+export LC_ALL=C
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 AAR=$ROOT/android/nsh-widgets.aar
 if [ "$("$ROOT/scripts/aar-sources.sh")" != "$(cat "$AAR.sources")" ]; then
@@ -13,7 +14,7 @@ mkdir -p "$WORK/a" "$WORK/b"
 (cd "$WORK/a" && unzip -q "$WORK/committed.aar" && mkdir c && cd c && unzip -q ../classes.jar)
 (cd "$WORK/b" && unzip -q "$AAR" && mkdir c && cd c && unzip -q ../classes.jar)
 cp "$WORK/committed.aar" "$AAR"; cp "$WORK/committed.sources" "$AAR.sources"
-list() { (cd "$1" && find . -type f ! -name classes.jar ! -path './c/META-INF/*' | sort); }
+list() { (cd "$1" && find . -type f ! -name classes.jar ! -path './c/META-INF/*' | LC_ALL=C sort); }
 if ! diff <(list "$WORK/a") <(list "$WORK/b") >/dev/null; then
   echo "android/nsh-widgets.aar is stale: its files differ from the sources. Run scripts/build-aar.sh."; diff <(list "$WORK/a") <(list "$WORK/b") || true; exit 1
 fi
