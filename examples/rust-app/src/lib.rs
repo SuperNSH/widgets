@@ -19,7 +19,8 @@ pub fn screen(store: Store) -> impl IntoElement {
     let count = signal(
         store
             .data("Counter")
-            .map(|data| data["count"].as_i64().unwrap_or(0))
+            .ok()
+            .and_then(|data| data["count"].as_i64())
             .unwrap_or(0),
     );
     let status = signal("ready".to_owned());
