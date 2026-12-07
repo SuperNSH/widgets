@@ -291,6 +291,8 @@ jobs:
         run: |
           irm https://nsh.dev/install.ps1 | iex
           "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: Build the widget extensions and Android library
+        run: cargo run -p nsh-widgets-cli -- build --app examples/demo
       - name: Package
         shell: bash
         working-directory: examples/demo
