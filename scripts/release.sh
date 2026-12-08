@@ -78,6 +78,7 @@ def snippets(text):
     text = re.sub(rf'(?m)^((?:{names}) = \{{ version = )"[0-9][^"]*"', rf'\g<1>"{minor}"', text)
     return re.sub(rf'("(?:{names})": )"\^[0-9][^"]*"', rf'\g<1>"^{new}"', text)
 edit("README.md", snippets)
+edit("docs/getting-started.md", snippets)
 PY
   local crate v
   for crate in "${CRATES[@]}"; do
