@@ -16,7 +16,7 @@ nsh add nsh-widgets
 
 ```json
 "dependencies": {
-  "nsh-widgets": "^0.4.1"
+  "nsh-widgets": "^0.5.0"
 }
 ```
 

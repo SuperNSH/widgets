@@ -1,7 +1,7 @@
 [package]
 name = "nsh-widgets"
 description = "Home-screen widgets for Native Shell apps: one tree rendered natively on iOS, Android, and Linux desktops."
-version = "0.4.1"
+version = "0.5.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/SuperNSH/widgets"
@@ -20,7 +20,7 @@ exclude = ["examples"]
 resolver = "3"
 
 [workspace.package]
-version = "0.4.1"
+version = "0.5.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/SuperNSH/widgets"
