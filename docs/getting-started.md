@@ -2,7 +2,7 @@
 
 This adds a home-screen widget to an NSH TSX app. The steps match [`examples/demo`](../examples/demo), which is the working reference.
 
-Before you start, check [Requirements](../README.md#requirements): the NSH 0.6.0 and 0.6.1 releases have no `nsh add` and cannot package widgets; you need NSH 0.8.1 or later.
+Before you start, check [Requirements](../README.md#requirements): the NSH 0.6.0 and 0.6.1 releases have no `nsh add` and cannot package widgets; you need NSH 0.9.0 or later.
 
 ## 1. Add the library
 
