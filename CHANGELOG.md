@@ -1,9 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0] - 2026-12-09
 
 
 - NSH 0.9.0. The nshm stays at the repository root; the TSX modules moved to `tsx/`, the Rust tests to `tests/`, the TSX example and `nsh test` suite to `examples/tsx-app`, the demo to `examples/demo`, and the Rust example to `examples/rust-app`. `nsh add nsh-widgets` needs 0.9.0 or later.
+- CI run [48341568009](https://github.com/SuperNSH/widgets/actions/runs/48341568009) passed every Linux, Windows, Android and web job; with GitHub's macOS runners unavailable, the macOS and iOS jobs' commands passed locally on 2026-12-09.
 
 ## [0.4.1] - 2026-11-24
 
