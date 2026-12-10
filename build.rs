@@ -60,6 +60,17 @@ fn main() {
             toolchain.join("lib/swift").join(platform).display()
         );
     }
+    // Swift's `if #available` calls compiler-rt's __isPlatformVersionAtLeast, which rustc's -nodefaultlibs leaves out.
+    let runtime = match sdk {
+        "iphoneos" => Some("clang_rt.ios"),
+        "iphonesimulator" => Some("clang_rt.iossim"),
+        _ => None,
+    };
+    if let Some(runtime) = runtime {
+        let resources = run("xcrun", &["--sdk", sdk, "clang", "--print-resource-dir"]);
+        println!("cargo:rustc-link-search=native={resources}/lib/darwin");
+        println!("cargo:rustc-link-lib={runtime}");
+    }
     println!("cargo:rustc-link-lib=framework=WidgetKit");
     println!("cargo:rustc-link-lib=framework=Foundation");
 }
