@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.1] - 2026-12-10
 
 - iOS: link compiler-rt, so apps link again: the Swift bridge left `___isPlatformVersionAtLeast` undefined.
 
