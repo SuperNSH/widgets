@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.0] - 2026-12-18
+
+- Require NSH 0.10.1.
+
 ## [0.5.1] - 2026-12-10
 
 - iOS: link compiler-rt, so apps link again: the Swift bridge left `___isPlatformVersionAtLeast` undefined.
