@@ -292,7 +292,7 @@ fn doctor(app: &Path) -> anyhow::Result<()> {
         println!("--   Apple extensions build only on macOS; Android needs nothing beyond nsh");
     }
     probe("nsh", Command::new("nsh").arg("--version"));
-    println!("note packaging widget extensions needs NSH 0.10.1 or later; the 0.6.0 and 0.6.1 releases cannot");
+    println!("note packaging widget extensions needs NSH 0.11.0 or later; the 0.6.0 and 0.6.1 releases cannot");
     if cfg!(target_os = "macos") {
         signing::report(app);
     }
