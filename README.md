@@ -55,7 +55,7 @@ Add the crate to `Cargo.toml`:
 
 ```toml
 [dependencies]
-nsh-widgets = "0.6"
+nsh-widgets = "0.7"
 ```
 
 ```rust
