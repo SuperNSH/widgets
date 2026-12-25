@@ -173,10 +173,10 @@ CI runs on every push to `master` and on pull requests:
 - **Package**: `scripts/publish-crates.sh verify` and `scripts/check-nsh-add.sh`, which installs the packaged crate into a fresh TSX app with `nsh add --path` and checks all three exports.
 - **Cross-check** for iOS, the iOS simulator, Android and wasm: Clippy for each target.
 - **Android library**: `scripts/check-aar.sh` rebuilds the AAR from its sources and compares it with the committed one; a stale AAR is uploaded as an artifact.
-- **Apple extension**: builds and checks the demo's iOS simulator and macOS widget extensions with `nsh-widgets build`.
+- **Apple extension**, in the macOS Rust job: builds and checks the demo's iOS simulator and macOS widget extensions with `nsh-widgets build`.
 - **TypeScript**: `nsh check`, `nsh build` with no warnings, and `nsh test` in `examples/tsx-app`, plus `nsh check` in `examples/demo`.
 - **Linux renderers**: generates a Plasma 5 and Plasma 6 plasmoid, a GNOME extension, a Cinnamon desklet and a desktop window, and syntax-checks the JavaScript.
-- **Demo**, on `master` only (or manual dispatch with `demo: true`): packages `examples/demo` for macOS, Linux and Windows (x86_64 and arm64), the iOS simulator, Android and web, then replaces the `latest` release with those nine builds.
+- **Demo**, on `master` only (or manual dispatch with `demo: true`): packages `examples/demo` for macOS, Linux and Windows (x86_64 and arm64), the iOS simulator, Android and web, then replaces the `latest` release with those builds. The macOS and iOS simulator builds are added when their jobs finish; until then the release keeps the previous ones.
 - **Pages**, on `master` only: deploys the web build to https://supernsh.github.io/widgets/.
 
 Nothing here builds on a developer's machine. Compile, test and package in CI, and read the results with `gh run`. `cargo fmt` is the only local command the repo expects.
