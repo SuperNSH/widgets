@@ -56,7 +56,7 @@ Add the crate to `Cargo.toml`:
 
 ```toml
 [dependencies]
-nsh-widgets = "0.8"
+nsh-widgets = "0.9"
 serde_json = "1"
 ```
 
