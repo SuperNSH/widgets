@@ -12,7 +12,17 @@ class NshWidgetDesklet extends Desklet.Desklet {
         this._cancel = new Gio.Cancellable();
         this._interface = new Gio.Settings({schema_id: 'org.x.apps.portal'});
         this._themeId = this._interface.connect('changed::color-scheme', () => this._draw());
-        this._card = new St.Bin({style: 'width: 320px;', x_fill: true});
+        this._card = new St.Bin({style: 'width: 320px;', x_fill: true, reactive: true});
+        this._card.connect('button-press-event', (_, event) => {
+            this._pressed = event.get_coords();
+            return Clutter.EVENT_PROPAGATE;
+        });
+        this._card.connect('button-release-event', (_, event) => {
+            const [x, y] = event.get_coords(), [px, py] = this._pressed ?? [x, y];
+            const url = this._state?.snapshot?.url;
+            if (url && event.get_button() === 1 && Math.abs(x - px) <= 4 && Math.abs(y - py) <= 4) this._press(`open:${url}`);
+            return Clutter.EVENT_PROPAGATE;
+        });
         this.setHeader(metadata.name);
         this.setContent(this._card);
         let n = 0;

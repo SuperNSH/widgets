@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context as _, bail};
 use serde_json::{Value, json};
 
-use crate::Args;
+use crate::{Args, config::WidgetKind};
 
 const COMMON: &str = include_str!("../js/common.js");
 pub const ST: &str = include_str!("../js/st.js");
@@ -41,6 +41,10 @@ impl Host {
         };
         let widgets = crate::config::Config::read(&args.app.join("widgets.json")).ok();
         let w = widgets.as_ref().and_then(|c| c.widgets.iter().find(|w| w.kind == kind));
+        let mut source = source;
+        if let Some(value) = option(args, w, kind)? {
+            source.extend(["--option".into(), value]);
+        }
         let title = w.map(|w| w.name.clone()).unwrap_or_else(|| kind.to_owned());
         let description = w
             .map(|w| w.description.clone())
@@ -78,6 +82,17 @@ impl Host {
         }
         println!("wrote {}", out.display());
         Ok(out)
+    }
+}
+
+pub fn option(args: &Args, widget: Option<&WidgetKind>, kind: &str) -> anyhow::Result<Option<String>> {
+    let values = widget.and_then(|w| w.options.as_ref()).map(|o| &o.values);
+    match &args.option {
+        Some(asked) if widget.is_some() && !values.is_some_and(|v| v.contains(asked)) => {
+            bail!("--option {asked}: {kind} has no such option")
+        }
+        Some(asked) => Ok(Some(asked.clone())),
+        None => Ok(values.and_then(|v| v.first().cloned())),
     }
 }
 
