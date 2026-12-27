@@ -6,6 +6,7 @@ import QtQuick.Layouts 1.15
     id: main
     property var snap: null
     property var vals: ({})
+    readonly property string url: snap && snap.url ? snap.url : ""
     property real now: Date.now()
     property int tick: 0
     property string last: ""
@@ -63,6 +64,11 @@ import QtQuick.Layouts 1.15
             orientation: frame.st.gradient && frame.st.gradient.dir === "r" ? Gradient.Horizontal : Gradient.Vertical
             GradientStop { position: 0; color: frame.st.gradient ? (main.dark ? frame.st.gradient.from[1] : frame.st.gradient.from[0]) : "transparent" }
             GradientStop { position: 1; color: frame.st.gradient ? (main.dark ? frame.st.gradient.to[1] : frame.st.gradient.to[0]) : "transparent" }
+        }
+        MouseArea {
+            anchors.fill: parent
+            enabled: main.url !== ""
+            onClicked: main.run("open:" + main.url)
         }
         Text {
             visible: !main.snap

@@ -13,12 +13,13 @@
     "macOS",
     "iOS",
     "Android",
-    "Linux"
+    "Linux",
+    "Windows"
   ],
   "features": [
     {
       "title": "One tree, native renderers",
-      "body": "A widget tree is drawn by SwiftUI on iOS and macOS, RemoteViews on Android, and QML, St or GTK on Linux desktops."
+      "body": "A widget tree is drawn by SwiftUI on iOS and macOS, RemoteViews on Android, QML, St or GTK on Linux desktops, and Direct2D or an Adaptive Card on Windows."
     },
     {
       "title": "Buttons work with the app closed",

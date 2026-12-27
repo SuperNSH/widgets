@@ -131,6 +131,7 @@ fn nsh_json_keeps_the_apps_keys_and_replaces_only_ours() {
         ios: true,
         macos: true,
         android: true,
+        windows: true,
     };
     nshjson::apply(&mut nsh, &config(1), all);
     let once = nsh.clone();
@@ -446,6 +447,15 @@ fn store_args(dir: &std::path::Path, command: &str, kind: &str) -> crate::Args {
         exe: None,
         anchor: None,
         margin: None,
+        option: None,
+        family: None,
+        png: None,
+        dark: false,
+        close: false,
+        ready: false,
+        msix: None,
+        sign: None,
+        host: None,
     }
 }
 
@@ -548,4 +558,39 @@ fn apply_runs_actions_on_a_store_and_queues_events() {
         ir,
         json!({ "snapshot": { "v": 1 }, "data": { "t1": true, "n": 2 }, "now": 7 })
     );
+}
+
+#[test]
+fn mac_and_simulator_extensions_hold_both_architectures() {
+    let c = config(1);
+    assert_eq!(
+        Platform::Mac.triples(&c),
+        ["arm64-apple-macos14.0", "x86_64-apple-macos14.0"]
+    );
+    assert_eq!(
+        Platform::Simulator.triples(&c),
+        ["arm64-apple-ios17.0-simulator", "x86_64-apple-ios17.0-simulator"]
+    );
+    assert_eq!(Platform::Device.triples(&c), ["arm64-apple-ios17.0"]);
+}
+
+#[test]
+fn linux_hosts_pass_the_chosen_option() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("widgets.json"),
+        json!({ "appGroup": "group.x", "widgets": [
+            { "kind": "Weather", "name": "Weather", "options": { "title": "City", "values": ["Karachi", "London"] } }
+        ] })
+        .to_string(),
+    )
+    .unwrap();
+    let mut args = store_args(dir.path(), "window", "Weather");
+    let host = crate::host::Host::read(&args, "window").unwrap();
+    assert_eq!(&host.source[2..], ["--option", "Karachi"]);
+    args.option = Some("London".into());
+    let host = crate::host::Host::read(&args, "window").unwrap();
+    assert_eq!(&host.source[2..], ["--option", "London"]);
+    args.option = Some("Paris".into());
+    assert!(crate::host::Host::read(&args, "window").is_err());
 }

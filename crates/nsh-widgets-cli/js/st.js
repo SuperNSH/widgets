@@ -6,6 +6,11 @@ function box(vertical, props) {
 const OLD_BIN = 'x_fill' in St.Bin.prototype;
 const START = OLD_BIN ? {x_align: St.Align.START, x_fill: false} : {x_align: Clutter.ActorAlign.START};
 
+function onControl(actor) {
+    for (let a = actor; a; a = a.get_parent()) if (a instanceof St.Button || a instanceof St.ScrollBar) return true;
+    return false;
+}
+
 class Renderer extends Base {
     css(node, isText) {
         const s = node.style ?? {}, out = [];

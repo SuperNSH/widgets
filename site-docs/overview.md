@@ -77,15 +77,15 @@ On Linux and Windows, name the store first with `configure`. Otherwise these cal
 | macOS | The same WidgetKit renderer. |
 | Android | RemoteViews, API 26 and later. |
 | Linux | A generated KDE Plasma plasmoid, GNOME Shell extension, Cinnamon desklet, or a GTK window on X11 and layer-shell Wayland. |
+| Windows | A desktop widget window the app opens, and the Widgets Board for MSIX packages. |
 
 The generated Apple extension targets iOS 17 and macOS 14 unless `deploymentTarget` in `widgets.json` says otherwise.
 
 ## Limits
 
-- Windows has no widget host. The store works there and `nsh-widgets show` prints a widget as text or JSON.
-- Web has no store and no widget host. Calls fail.
+- Web has no widget service: a page cannot put a widget on a home screen or desktop. Calls fail.
 - Live Activities are iOS only. Other platforms return `unsupported`.
 - macOS has no controls.
 - Android widgets cannot load app fonts. Switches, scrolling lists and corner radius need API 31.
-- The Apple extension is built for arm64 only.
-- The project reports no testing on physical iPhones or Android devices, and has not checked options and lists on macOS. See [status](https://github.com/SuperNSH/widgets/blob/master/docs/status.md).
+- On Windows, the Widgets Board needs Windows 11, an MSIX package and the Windows App Runtime.
+- The project reports no testing on physical iPhones, Android devices or Windows PCs, has not looked at the Widgets Board, and has not checked options and lists on macOS. See [status](https://github.com/SuperNSH/widgets/blob/master/docs/status.md).

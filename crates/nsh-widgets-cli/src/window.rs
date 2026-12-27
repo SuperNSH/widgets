@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 
 use crate::{Args, host};
 
-fn placement(args: &Args) -> anyhow::Result<(String, [i32; 2])> {
+pub(crate) fn placement(args: &Args) -> anyhow::Result<(String, [i32; 2])> {
     let anchor = args.anchor.as_deref().unwrap_or("top-right");
     if !matches!(anchor, "top-left" | "top-right" | "bottom-left" | "bottom-right") {
         bail!("--anchor {anchor}: use top-left, top-right, bottom-left or bottom-right");

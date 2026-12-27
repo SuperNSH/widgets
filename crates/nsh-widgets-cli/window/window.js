@@ -50,12 +50,25 @@ const isDark = () => look?.get_string('color-scheme') === 'prefer-dark' || setti
 const cancel = new Gio.Cancellable();
 let state = null, last = null, renderer = null;
 
+function onControl(widget) {
+    for (let w = widget; w; w = w.get_parent()) if (w instanceof Gtk.Button || w instanceof Gtk.Range) return true;
+    return false;
+}
+
 function draw() {
     win.get_child()?.destroy();
     renderer = new Renderer(state?.data ?? {}, isDark(), 'medium', press);
     const tree = renderer.build(framed(state?.snapshot?.root ?? EMPTY));
     tree.set_size_request(config.width, -1);
-    win.add(tree);
+    const card = new Gtk.EventBox({visible_window: false});
+    card.add_events(Gdk.EventMask.BUTTON_RELEASE_MASK);
+    card.connect('button-release-event', (_, event) => {
+        const url = state?.snapshot?.url;
+        if (url && event.get_button()[1] === 1 && !onControl(Gtk.get_event_widget(event))) press(`open:${url}`);
+        return false;
+    });
+    card.add(tree);
+    win.add(card);
     win.show_all();
 }
 

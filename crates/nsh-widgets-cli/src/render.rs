@@ -30,28 +30,28 @@ pub fn fill(text: &str, data: &Map<String, Value>) -> String {
     out
 }
 
-fn style(node: &Value) -> &Map<String, Value> {
+pub(crate) fn style(node: &Value) -> &Map<String, Value> {
     static EMPTY: std::sync::OnceLock<Map<String, Value>> = std::sync::OnceLock::new();
     node.get("style")
         .and_then(Value::as_object)
         .unwrap_or_else(|| EMPTY.get_or_init(Map::new))
 }
 
-fn hidden(node: &Value, family: &str) -> bool {
+pub(crate) fn hidden(node: &Value, family: &str) -> bool {
     style(node)
         .get("hide")
         .and_then(Value::as_array)
         .is_some_and(|h| h.iter().any(|f| f.as_str() == Some(family)))
 }
 
-fn children(node: &Value) -> &[Value] {
+pub(crate) fn children(node: &Value) -> &[Value] {
     node.get("children")
         .and_then(Value::as_array)
         .map(Vec::as_slice)
         .unwrap_or(&[])
 }
 
-fn number(node: &Value, data: &Map<String, Value>) -> Option<f64> {
+pub(crate) fn number(node: &Value, data: &Map<String, Value>) -> Option<f64> {
     node.get("key")
         .and_then(Value::as_str)
         .and_then(|k| data.get(k))
@@ -146,7 +146,7 @@ pub fn duration(ms: i64) -> String {
     }
 }
 
-fn timer(node: &Value, ctx: &Ctx) -> String {
+pub(crate) fn timer(node: &Value, ctx: &Ctx) -> String {
     let at = number(node, ctx.data).unwrap_or(ctx.now_ms as f64) as i64;
     if node.get("mode").and_then(Value::as_str) == Some("down") {
         duration(at - ctx.now_ms)
@@ -155,7 +155,7 @@ fn timer(node: &Value, ctx: &Ctx) -> String {
     }
 }
 
-fn rotate_child<'a>(node: &'a Value, ctx: &Ctx) -> Option<&'a Value> {
+pub(crate) fn rotate_child<'a>(node: &'a Value, ctx: &Ctx) -> Option<&'a Value> {
     let kids = children(node);
     if kids.is_empty() {
         return None;
@@ -164,7 +164,7 @@ fn rotate_child<'a>(node: &'a Value, ctx: &Ctx) -> Option<&'a Value> {
     Some(&kids[(ctx.now_ms / step) as usize % kids.len()])
 }
 
-fn list_items(node: &Value, data: &Map<String, Value>) -> Vec<Map<String, Value>> {
+pub(crate) fn list_items(node: &Value, data: &Map<String, Value>) -> Vec<Map<String, Value>> {
     let max = node.get("max").and_then(Value::as_u64).unwrap_or(8) as usize;
     node.get("key")
         .and_then(Value::as_str)
@@ -186,7 +186,7 @@ fn list_items(node: &Value, data: &Map<String, Value>) -> Vec<Map<String, Value>
         .unwrap_or_default()
 }
 
-fn bool_at(node: &Value, data: &Map<String, Value>) -> bool {
+pub(crate) fn bool_at(node: &Value, data: &Map<String, Value>) -> bool {
     node.get("key")
         .and_then(Value::as_str)
         .and_then(|k| data.get(k))
@@ -194,7 +194,7 @@ fn bool_at(node: &Value, data: &Map<String, Value>) -> bool {
         .unwrap_or(false)
 }
 
-fn values(node: &Value, data: &Map<String, Value>) -> Vec<f64> {
+pub(crate) fn values(node: &Value, data: &Map<String, Value>) -> Vec<f64> {
     node.get("key")
         .and_then(Value::as_str)
         .and_then(|k| data.get(k))
@@ -273,7 +273,7 @@ pub fn text_lines(node: &Value, ctx: &Ctx) -> Vec<String> {
     }
 }
 
-fn pick(pair: Option<&Value>, dark: bool) -> Option<&str> {
+pub(crate) fn pick(pair: Option<&Value>, dark: bool) -> Option<&str> {
     let a = pair?.as_array()?;
     a.get(usize::from(dark)).or_else(|| a.first())?.as_str()
 }

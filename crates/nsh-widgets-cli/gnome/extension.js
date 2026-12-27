@@ -20,7 +20,12 @@ export default class NshWidgetExtension extends Extension {
         this._bar = new St.Bin({y_align: Clutter.ActorAlign.CENTER});
         this._button.add_child(this._bar);
         this._item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
-        this._popup = new St.Bin({x_expand: true, style: 'width: 320px;'});
+        this._popup = new St.Bin({x_expand: true, reactive: true, style: 'width: 320px;'});
+        this._popup.connect('button-release-event', (_, event) => {
+            const url = this._state?.snapshot?.url;
+            if (url && !onControl(global.stage.get_event_actor(event))) this._run(`open:${url}`);
+            return Clutter.EVENT_STOP;
+        });
         this._item.add_child(this._popup);
         this._button.menu.addMenuItem(this._item);
         Main.panel.addToStatusArea(this.uuid, this._button);

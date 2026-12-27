@@ -4,6 +4,7 @@ use crate::{
     android,
     apple::{MODULE, Platform},
     config::Config,
+    win::hostfile,
 };
 
 const GROUPS: &str = "com.apple.security.application-groups";
@@ -13,6 +14,13 @@ pub struct Built {
     pub ios: bool,
     pub macos: bool,
     pub android: bool,
+    pub windows: bool,
+}
+
+pub fn ships_windows(nsh: &Value) -> bool {
+    nsh.pointer("/windows/assets")
+        .and_then(Value::as_array)
+        .is_some_and(|a| a.iter().any(|v| v.as_str() == Some(hostfile::DIR)))
 }
 
 fn object<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
@@ -90,5 +98,8 @@ pub fn apply(nsh: &mut Value, config: &Config, built: Built) {
     }
     if built.android {
         add_unique(array(object(root, "android"), "libraries"), json!(android::AAR));
+    }
+    if built.windows {
+        add_unique(array(object(root, "windows"), "assets"), json!(hostfile::DIR));
     }
 }

@@ -4,8 +4,9 @@ import { Widgets } from "nsh-widgets";
 import { counterWidget } from "./widgets/counter";
 import { agendaWidget, dashboardWidget, iconsWidget, liveWidget, orderAccessory, orderActivity, stepsAccessory, stepsWidget, tasksWidget, weatherWidget } from "./widgets/demos";
 
-const NAMES: Record<string, string> = { macos: "macOS", ios: "iOS", android: "Android" };
+const NAMES: Record<string, string> = { macos: "macOS", ios: "iOS", android: "Android", windows: "Windows", linux: "Linux" };
 const here = NAMES[platform()] ?? platform();
+if (platform() === "linux" || platform() === "windows") Widgets.configure("group.dev.supernsh.widgets.demo");
 
 function randomDashboard() {
   const steps = 2000 + Math.round(Math.random() * 9000);
@@ -124,6 +125,13 @@ function App() {
     </View>
   );
 
+  const widgetWindow = (what: string, f: (kind: string) => Promise<void>) => () => {
+    f("Dashboard").then(
+      () => status.set(what),
+      (e: unknown) => status.set(`error: ${String(e)}`),
+    );
+  };
+
   return (
     <View class="gap-4 p-6 pt-24 bg-neutral-950 flex-1">
       <Text class="text-xl font-semibold text-white">nsh-widgets demo</Text>
@@ -137,6 +145,12 @@ function App() {
         {button("Restart focus timer", "bg-amber-700", guarded("focus timer restarted", restartFocus))}
       </View>
       {button("Publish widget UI", "bg-green-700", guarded("widgets published", publish))}
+      {platform() === "windows" && (
+        <View class="flex-row gap-3">
+          {button("Open widget window", "bg-sky-700", widgetWindow("widget window opened", (kind) => Widgets.openWindow(kind)))}
+          {button("Close widget window", "bg-neutral-700", widgetWindow("widget window closed", (kind) => Widgets.closeWindow(kind)))}
+        </View>
+      )}
       <View class="flex-row gap-3">
         {button("Start order", "bg-emerald-700", guarded("order activity started", startOrder))}
         {button("Advance", "bg-emerald-800", guarded("order advanced", advanceOrder))}

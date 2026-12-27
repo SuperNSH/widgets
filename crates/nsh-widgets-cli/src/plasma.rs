@@ -106,6 +106,10 @@ pub fn write(args: &Args) -> anyhow::Result<()> {
     );
     let config = crate::config::Config::read(&args.app.join("widgets.json")).ok();
     let w = config.as_ref().and_then(|c| c.widgets.iter().find(|w| w.kind == kind));
+    let source = match crate::host::option(args, w, kind)? {
+        Some(value) => format!("{source} --option {}", shell_word(&value)),
+        None => source,
+    };
     let name = w.map(|w| w.name.clone()).unwrap_or_else(|| kind.to_owned());
     let description = w.map(|w| w.description.clone()).unwrap_or_default();
     let out = args

@@ -20,7 +20,8 @@ Verified on 23 and 24 November 2026 with the demo ([`examples/demo`](../examples
 | GNOME Shell 45 to 51 | Verified in 0.3.0: 48.7 nested with a pointer, all seven headless through a probe: drawing, a button press, a toggle, the Agenda list scrolled, light and dark, timers, disable and enable. A full session is unverified. |
 | Cinnamon 6.0, 6.4, 6.6 | Verified in 0.4.0: drawing, a press, a toggle, a scrolled list, dark, removed and added back. |
 | X11 (Xfce 4.18), layer-shell (sway 1.9) | Verified in 0.4.0: the same; the window stays under others. Other compositors are unverified. |
-| Windows, other Wayland compositors | No widget host. `nsh-widgets show` draws a widget as text or Waybar JSON; checked on macOS against the simulator's store ([show.txt](evidence/tests/show.txt)). The Linux and Windows store paths are covered by code review only. |
+| Windows | Builds and passes tests in CI. Not yet tried on a real device; the Widgets Board itself has not been seen. |
+| Other Wayland compositors | No widget host. `nsh-widgets show` draws a widget as text or Waybar JSON; checked on macOS against the simulator's store ([show.txt](evidence/tests/show.txt)). The Linux and Windows store paths are covered by code review only. |
 | Web | No store. |
 
 ## iOS 27 simulator

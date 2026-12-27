@@ -114,7 +114,11 @@ nsh package --target ios-simulator
 
 `build` compiles the Apple extensions (on macOS only), writes the app's Android widget library under `.nsh-widgets/`, and updates `nsh.json`. Run it again after you edit `widgets.json`. Changing a tree or its data needs no rebuild. Keep `.nsh-widgets/` out of version control.
 
-`nsh package` also accepts `ios`, `android` and `macos` as targets.
+`nsh package` also accepts `ios`, `android`, `macos` and `windows` as targets.
+
+## Windows
+
+A Windows app opens a desktop widget window itself: call `Widgets.openWindow("Counter")` (Rust `open_window`) after `configure` with the `appGroup` of `widgets.json`. For the Windows 11 Widgets Board, package as MSIX and run `nsh-widgets msix`. See [getting started](https://github.com/SuperNSH/widgets/blob/master/docs/getting-started.md#windows).
 
 ## Check a layout without a device
 
