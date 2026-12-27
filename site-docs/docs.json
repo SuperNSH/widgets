@@ -78,12 +78,6 @@
           "lang": "both"
         },
         {
-          "slug": "guides/windows",
-          "file": "guides/windows.md",
-          "title": "Windows",
-          "lang": "both"
-        },
-        {
           "slug": "guides/linux-desktops",
           "file": "guides/linux-desktops.md",
           "title": "Linux Desktops",

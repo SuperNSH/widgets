@@ -60,33 +60,11 @@ The iOS and Android columns were seen on the iOS 27 simulator and an Android 17 
 
 ## Windows
 
-The window is `nsh-widgets-host.exe`, a Win32 layered window drawn with Direct2D and DirectWrite. The Widgets Board is drawn by Windows from an [Adaptive Card](https://learn.microsoft.com/windows/apps/develop/widgets/widgets-create-a-template) that the same program sends as a [widget provider](https://learn.microsoft.com/windows/apps/develop/widgets/widget-providers).
+A desktop window (Windows 10 1809 and later) and, for MSIX packages with the Windows App Runtime 2, the Windows 11 Widgets Board draw the same tree.
 
-| Feature | Desktop window | Widgets Board |
-|---|---|---|
-| Needs | Windows 10 1809 or later | Windows 11, the MSIX from `nsh-widgets msix`, Windows App Runtime 2 |
-| Sizes | `small` 170x170, `medium` 340 wide, `large` 340x360; grows to fit. The first of `medium`, `small`, `large` the kind lists | the kind's `small`, `medium`, `large`, chosen by the user |
-| Layout | as the GTK window | `Container` and `ColumnSet`; `gap` becomes the nearest spacing; `pad` is Windows' |
-| Colours | any | backgrounds and gradients are pictures; text takes the card's named colours nearest to `fg` |
-| Light and dark | follows the app theme | follows the Board |
-| Text | Segoe UI, one line, ellipsis | five sizes, normal or bold |
-| Corner radius | yes | Windows' |
-| `progress`, `bars` | drawn | pictures |
-| `timer`, `clock` | every second or so | at most every 10 seconds while the Board is open |
-| Buttons | yes | a row holding only buttons is a button bar; a lone button is a button |
-| `toggle` | ☑ or ☐ row | ☑ or ☐ row |
-| `list` | scrolls in 160 pixels, `large` taller | the first `max` items |
-| Widget `url` and `open:` | opens any scheme except `file` | the same |
-| Options | right-click menu | "Customize widget" |
-| Fonts | Segoe UI only | the Board's font |
-| Live Activities, controls | `unsupported` | none |
-
-Limits:
-
-- The window is under other windows, so "Show desktop" can hide it until another window is raised.
-- The window does not start with Windows until the user picks that in its menu. A packaged (MSIX) app has no such menu entry.
-- Data a packaged app writes under `%LOCALAPPDATA%` is private to the package. `nsh-widgets show` run outside it does not see it.
-- The Windows App SDK is not in the window's path: it works without the runtime.
+- The window draws with Segoe UI, scrolls lists, and has options in its right-click menu. "Show desktop" can hide it.
+- The Board draws an [Adaptive Card](https://learn.microsoft.com/windows/apps/develop/widgets/widgets-create-a-template): spacing, padding, corners, text sizes and text colours are the nearest Windows offers. `progress`, `bars` and gradients are pictures, lists show the first `max` items, and timers move at most every 10 seconds.
+- Neither has Live Activities or controls.
 
 ## KDE Plasma
 

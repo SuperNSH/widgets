@@ -290,9 +290,7 @@ A press writes `data.json`, appends an event to `actions.jsonl` like a widget bu
 
 ## Windows
 
-A Windows app gets two kinds of widget from the same trees and data.
-
-**Desktop window.** Run `nsh-widgets build` on Windows, then `nsh package --target windows`. The build copies `nsh-widgets-host.exe` (it comes with `cargo install nsh-widgets-cli` and the release archive) into the app. The app opens the window itself:
+`nsh-widgets build` on Windows copies the widget helper into the app, so `nsh package --target windows` ships it. The app opens a desktop window for a kind, naming the store with the `appGroup` of `widgets.json`:
 
 ```ts
 if (platform() === "windows") {
@@ -301,30 +299,20 @@ if (platform() === "windows") {
 }
 ```
 
-- Use the `appGroup` of `widgets.json` as the name. The Widgets Board reads that store.
-- The window stays under other windows and off the taskbar. Drag it to move it; the place is remembered. Right-click it to choose an option, to start it with Windows, or to close it.
-- It stays open after the app closes. Buttons still change the data.
-- `openWindow` throws `no_widget_host` when the helper is not in the app. Under `nsh dev` it is found on `PATH`, or where `NSH_WIDGETS_HOST` points.
-- `nsh-widgets window KIND --group NAME` opens the same window from a terminal. `--anchor`, `--margin`, `--family small|medium|large`, `--option VALUE`, `--close` and `--png FILE` work with it.
+The window stays under other windows, even after the app closes. Users drag it, and right-click it to choose an option, start it with Windows or close it. `no_widget_host` means the helper is missing; under `nsh dev`, set `NSH_WIDGETS_HOST` to it.
 
-**Widgets Board (Windows 11).** The Board shows widgets only of apps with a package identity, so it needs the MSIX:
+The Windows 11 Widgets Board takes packaged apps only:
 
 ```sh
-nsh-widgets build
 nsh package --target windows --format msix --out dist
 nsh-widgets msix --msix dist/<name>.msix --sign cert.pfx
 ```
 
-- `msix` adds the widget provider to the manifest, makes a picture per kind for the widget picker, packs the package again and signs it. It needs the Windows SDK's `makeappx` and `signtool`. The certificate's password is read from `NSH_WINDOWS_CERT_PASSWORD`.
-- The certificate's subject must be the package's publisher (`windows.publisher` in `nsh.json`). A Store upload needs no `--sign`.
-- The PC needs the [Windows App Runtime 2](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads). The Store installs it; for other installs, install it first.
-- Users add the widgets from the Widgets Board (Win+W). A kind with `options` has "Customize widget" in its menu.
+This needs the Windows SDK. The certificate's subject must be the package's publisher, its password comes from `NSH_WINDOWS_CERT_PASSWORD`, and a Store upload needs no `--sign`. The PC needs the [Windows App Runtime 2](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads).
 
-The differences from other platforms are in [capabilities.md](capabilities.md#windows).
+## Linux and Windows
 
-## Linux
-
-The app keeps a store on the desktop once it names it. KDE Plasma can draw it with a generated plasmoid ([below](#kde-plasma)), GNOME Shell with a generated extension ([below](#gnome-shell)), Cinnamon with a desklet ([below](#cinnamon)) and other desktops with a window ([below](#x11-and-layer-shell)). `nsh-widgets show` prints it in a terminal.
+The app keeps a store on the desktop once it names it. KDE Plasma can draw it with a generated plasmoid ([below](#kde-plasma)), GNOME Shell with a generated extension ([below](#gnome-shell)), Cinnamon with a desklet ([below](#cinnamon)), other Linux desktops with a window ([below](#x11-and-layer-shell)) and Windows as [above](#windows). `nsh-widgets show` prints it in a terminal.
 
 Naming the store:
 
@@ -419,9 +407,7 @@ The script draws the `root` tree, 340 pixels wide, in a window under the others.
 | `--anchor CORNER` | `top-left`, `top-right` (default), `bottom-left` or `bottom-right` |
 | `--margin X,Y` | Pixels from that corner. Default `24,24`. |
 
-The other options are `nsh-widgets gnome`'s.
-
-For a kind with `options`, the Linux hosts take `--option VALUE` when they are generated (the first value by default). Clicking the widget outside its buttons opens its `url`. It is dark when `org.gnome.desktop.interface color-scheme` is `prefer-dark`, GTK prefers dark, or the GTK theme's name ends in `-dark`.
+The other options are `nsh-widgets gnome`'s; for a kind with `options`, the Linux hosts take `--option VALUE`. A click outside the buttons opens the widget's `url`. It is dark when `org.gnome.desktop.interface color-scheme` is `prefer-dark`, GTK prefers dark, or the GTK theme's name ends in `-dark`.
 
 ## Platform notes
 

@@ -145,12 +145,12 @@ Widgets.onChange("Counter", (data) => {
 - `src/`: the Rust crate and native module: the store, the public API, `NativeWidgets`, and platform bridges.
 - `tsx/`: the TypeScript modules the root `nsh.json` exports: `base` (primitives and the class resolver), `kit` (styled components built from base), and the `Widgets` API.
 - `tests/`: Rust integration tests for the store.
-- `crates/nsh-widgets-cli/`: the `nsh-widgets` command, the Swift renderer and Live Activity sources it compiles into each app, the KDE Plasma QML, the GNOME/Cinnamon/window JavaScript, the shared JS renderers, and in `src/win/` the Windows widget window and Widgets Board provider (`nsh-widgets-host.exe`).
+- `crates/nsh-widgets-cli/`: the `nsh-widgets` command, the Swift renderer and Live Activity sources it compiles into each app, the KDE Plasma QML, the GNOME/Cinnamon/window JavaScript, the shared JS renderers, and the Windows widget host.
 - `examples/demo/`: the user-facing demo packaged for all nine targets.
 - `examples/tsx-app/`: the TSX example and `nsh test` suite.
 - `examples/rust-app/`: the Rust example and `nsh_testing::Headless` test.
 - `android/`, `swift/`, `build.rs`: the committed AAR, its Java sources and resources, the Swift bridge, and the Apple build hook.
-- `scripts/`: `build-aar.sh`, `check-aar.sh`, `check-nsh-add.sh`, `publish-crates.sh`, `release.sh`, `widgets-bindings.sh`, the `check-windows-*.ps1` and `check-linux-window.sh` CI checks, and `gnome-probe/`.
+- `scripts/`: `build-aar.sh`, `check-aar.sh`, `check-nsh-add.sh`, `publish-crates.sh`, `release.sh`, and `gnome-probe/`.
 - `docs/`: `brief.md`, `getting-started.md`, `ir.md`, `capabilities.md`, `decisions.md`, `status.md`, and `evidence/`.
 
 ## Platform support
@@ -168,7 +168,7 @@ Widgets.onChange("Counter", (data) => {
 | Other Wayland compositors | no widget host; `nsh-widgets show` for terminals and Waybar |
 | Web | no widget host: browsers give a page no home-screen widget |
 
-On Windows, CI draws the window, presses its buttons, drags it and closes it, and has Windows start the Widgets Board provider from the installed package. Nobody has looked at the Widgets Board itself or tried either on a real PC.
+Windows builds and passes tests in CI. Not yet tried on a real device.
 
 Verified on the iOS 27 simulator, an Android 17 (API 37) emulator, KDE Plasma 5.27 and 6.3, GNOME Shell 45 to 51, Cinnamon 6.0/6.4/6.6, Xfce and sway. Physical iPhone and Android devices are not tested, and the macOS rendering of options and lists is unverified. Details and screenshots are in [docs/status.md](docs/status.md).
 
@@ -184,7 +184,7 @@ CI runs on every push to `master` and on pull requests:
 - **Cross-check** for iOS, the iOS simulator, Android and wasm: Clippy for each target.
 - **Android library**: `scripts/check-aar.sh` rebuilds the AAR from its sources and compares it with the committed one; a stale AAR is uploaded as an artifact.
 - **Apple extension**, in the macOS Rust job: builds and checks the demo's iOS simulator and macOS widget extensions with `nsh-widgets build`, and checks both hold arm64 and x86_64.
-- **Windows widgets**, on x64 and arm64: `scripts/check-windows-window.ps1` draws, presses, drags and closes the desktop window; `scripts/check-windows-widgets.ps1` installs the MSIX and has Windows start the widget provider.
+- **Windows widgets**, on x64 and arm64: presses, moves and closes the desktop window, installs the MSIX and has Windows start the widget provider.
 - **TypeScript**: `nsh check`, `nsh build` with no warnings, and `nsh test` in `examples/tsx-app`, plus `nsh check` in `examples/demo`.
 - **Linux renderers**: generates a Plasma 5 and Plasma 6 plasmoid, a GNOME extension, a Cinnamon desklet and a desktop window, syntax-checks the JavaScript, and presses the GTK window on a virtual X server.
 - **Demo**, on `master` only (or manual dispatch with `demo: true`): packages `examples/demo` for macOS, Linux and Windows (x86_64 and arm64), the iOS simulator, Android and web, then replaces the `latest` release with those builds. The macOS and iOS simulator builds are added when their jobs finish; until then the release keeps the previous ones.

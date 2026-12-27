@@ -116,6 +116,10 @@ nsh package --target ios-simulator
 
 `nsh package` also accepts `ios`, `android`, `macos` and `windows` as targets.
 
+## Windows
+
+A Windows app opens a desktop widget window itself: call `Widgets.openWindow("Counter")` (Rust `open_window`) after `configure` with the `appGroup` of `widgets.json`. For the Windows 11 Widgets Board, package as MSIX and run `nsh-widgets msix`. See [getting started](https://github.com/SuperNSH/widgets/blob/master/docs/getting-started.md#windows).
+
 ## Check a layout without a device
 
 ```bash
