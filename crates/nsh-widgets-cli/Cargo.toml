@@ -26,13 +26,13 @@ test = false
 
 [dependencies]
 anyhow = "1"
-base64 = "0.23"
-png = "0.18"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
+base64 = "0.23"
+png = "0.18"
 windows = { version = "0.62", features = [
     "Foundation",
     "Storage_Streams",
@@ -62,4 +62,6 @@ windows-numerics = "0.3"
 static_vcruntime = "3"
 
 [dev-dependencies]
+base64 = "0.23"
+png = "0.18"
 tempfile = "3"

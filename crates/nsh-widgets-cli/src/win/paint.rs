@@ -78,7 +78,7 @@ impl Bitmap {
         // SAFETY: the DIB holds width * height BGRA pixels for as long as self lives.
         let bgra = unsafe { std::slice::from_raw_parts(self.bits, (self.width * self.height * 4) as usize) };
         let mut out = Vec::with_capacity(bgra.len());
-        for p in bgra.chunks_exact(4) {
+        for p in bgra.as_chunks::<4>().0 {
             let alpha = u32::from(p[3]);
             let straight = |c: u8| {
                 (u32::from(c) * 255 + alpha / 2)
