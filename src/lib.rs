@@ -32,6 +32,8 @@ pub enum WidgetError {
         "ActivityKit refused to start the Live Activity: is the kind listed under \"activities\" in widgets.json, and was nsh-widgets build run?"
     )]
     ActivityRefused,
+    #[error("no widget window helper (nsh-widgets-host.exe): run nsh-widgets build on Windows before nsh package")]
+    NoWidgetHost,
 }
 
 impl WidgetError {
@@ -47,6 +49,7 @@ impl WidgetError {
             WidgetError::ActivitiesDisabled => "activities_disabled",
             WidgetError::NoActivity(_) => "no_activity",
             WidgetError::ActivityRefused => "activity_refused",
+            WidgetError::NoWidgetHost => "no_widget_host",
         }
     }
 }
@@ -115,6 +118,16 @@ pub fn end_activity(kind: &str) -> Result<(), WidgetError> {
     platform::activity_end(kind)
 }
 
+pub fn open_window(kind: &str) -> Result<(), WidgetError> {
+    store::check_kind(kind)?;
+    platform::window(kind, group(), false)
+}
+
+pub fn close_window(kind: &str) -> Result<(), WidgetError> {
+    store::check_kind(kind)?;
+    platform::window(kind, group(), true)
+}
+
 pub async fn next_change(kind: &str) -> Result<Value, WidgetError> {
     let store = store()?;
     store::check_kind(kind)?;
@@ -126,6 +139,16 @@ pub async fn next_change(kind: &str) -> Result<Value, WidgetError> {
             return store.data(kind);
         }
     }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+async fn off_thread(f: impl FnOnce() -> Result<(), WidgetError> + Send + 'static) -> Result<(), WidgetError> {
+    blocking(f).await.map_err(|e| WidgetError::Io(e.to_string()))?
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn off_thread(f: impl FnOnce() -> Result<(), WidgetError>) -> Result<(), WidgetError> {
+    f()
 }
 
 fn js(result: Result<impl ToString, WidgetError>) -> Result<String, String> {
@@ -183,6 +206,14 @@ impl NativeWidgets {
 
     pub async fn next_change(kind: String) -> Result<String, String> {
         js(next_change(&kind).await)
+    }
+
+    pub async fn open_window(kind: String) -> Result<String, String> {
+        js(off_thread(move || open_window(&kind)).await.map(|()| "null"))
+    }
+
+    pub async fn close_window(kind: String) -> Result<String, String> {
+        js(off_thread(move || close_window(&kind)).await.map(|()| "null"))
     }
 }
 

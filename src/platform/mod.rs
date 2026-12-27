@@ -8,6 +8,9 @@ mod android;
 #[cfg(target_os = "android")]
 pub(crate) use android::*;
 
+#[cfg(windows)]
+mod windows;
+
 #[cfg(not(any(target_vendor = "apple", target_os = "android")))]
 mod other;
 #[cfg(not(any(target_vendor = "apple", target_os = "android")))]

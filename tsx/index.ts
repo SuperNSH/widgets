@@ -28,6 +28,14 @@ function asError(e: unknown): WidgetError {
   return m ? new WidgetError(m[1], m[2]) : new WidgetError("io", text);
 }
 
+async function settle(f: () => Promise<string>): Promise<void> {
+  try {
+    await f();
+  } catch (e) {
+    throw asError(e);
+  }
+}
+
 export type WidgetData = Record<string, unknown>;
 export type WidgetAction = { id: string; kind: string; action: string; at: number };
 
@@ -61,6 +69,12 @@ export const Widgets = {
   },
   reload(kind: string): void {
     call(() => NativeWidgets.reload(kind));
+  },
+  openWindow(kind: string): Promise<void> {
+    return settle(() => NativeWidgets.openWindow(kind));
+  },
+  closeWindow(kind: string): Promise<void> {
+    return settle(() => NativeWidgets.closeWindow(kind));
   },
   onChange(kind: string, listener: (data: WidgetData) => void): () => void {
     let stopped = false;

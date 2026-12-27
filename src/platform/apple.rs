@@ -45,6 +45,10 @@ pub(crate) fn reload(kind: &str) -> Result<(), WidgetError> {
     Ok(())
 }
 
+pub(crate) fn window(_kind: &str, _group: Option<String>, _close: bool) -> Result<(), WidgetError> {
+    Err(WidgetError::Unsupported)
+}
+
 pub(crate) fn observe(group: Option<String>) {
     if let Ok(group) = resolve(group)
         && let Ok(name) = CString::new(format!("{group}.nsh.widgets.action"))
