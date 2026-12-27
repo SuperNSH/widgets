@@ -75,7 +75,14 @@ fn simulator_group(group: &str) -> anyhow::Result<PathBuf> {
     bail!("no booted simulator has the App Group {group}: run the app there first")
 }
 
-fn store_root(args: &Args) -> anyhow::Result<PathBuf> {
+pub(crate) fn group_root(group: &str) -> anyhow::Result<PathBuf> {
+    Ok(data_home()
+        .context("no data directory")?
+        .join("nsh-widgets")
+        .join(group))
+}
+
+pub(crate) fn store_root(args: &Args) -> anyhow::Result<PathBuf> {
     if let Some(dir) = &args.source.dir {
         return Ok(dir.clone());
     }
@@ -84,10 +91,7 @@ fn store_root(args: &Args) -> anyhow::Result<PathBuf> {
         return simulator_group(&config.app_group);
     }
     if let Some(group) = &args.group {
-        return Ok(data_home()
-            .context("no data directory")?
-            .join("nsh-widgets")
-            .join(group));
+        return group_root(group);
     }
     if let Some(dir) = std::env::var_os("NSH_WIDGETS_DIR") {
         return Ok(dir.into());
@@ -157,14 +161,22 @@ pub fn load(args: &Args) -> anyhow::Result<Vec<Widget>> {
     Ok(out)
 }
 
-fn now_ms() -> i64 {
+pub(crate) fn now_ms() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
         .unwrap_or(0)
 }
 
-fn clock() -> String {
+#[cfg(windows)]
+pub(crate) fn clock() -> String {
+    // SAFETY: GetLocalTime has no preconditions.
+    let now = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
+    format!("{:02}:{:02}", now.wHour, now.wMinute)
+}
+
+#[cfg(not(windows))]
+pub(crate) fn clock() -> String {
     Command::new("date")
         .arg("+%H:%M")
         .output()
@@ -232,6 +244,34 @@ pub fn preview(args: &Args) -> anyhow::Result<()> {
     Ok(())
 }
 
+pub(crate) fn overlay(data: &mut Map<String, Value>, option: Option<&str>) {
+    let Some(option) = option else { return };
+    if let Some(Value::Object(chosen)) = data.get(option).cloned() {
+        data.extend(chosen);
+    }
+    data.insert("option".into(), json!(option));
+}
+
+#[cfg(any(windows, test))]
+pub(crate) fn openable(url: &str) -> bool {
+    url.split_once(':').is_some_and(|(scheme, _)| {
+        scheme.len() > 1
+            && scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+            && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
+            && !scheme.eq_ignore_ascii_case("file")
+    })
+}
+
+#[cfg(windows)]
+pub(crate) fn read_state(root: &Path, kind: &str) -> (Option<Value>, Map<String, Value>) {
+    let dir = root.join("nsh/widgets").join(kind);
+    let data = read_json(&dir.join("data.json"))
+        .ok()
+        .and_then(|v| v.get("data").and_then(Value::as_object).cloned())
+        .unwrap_or_default();
+    (read_json(&dir.join("snapshot.json")).ok(), data)
+}
+
 pub fn show_text(w: &Widget, format: &str, now: i64, clock: String) -> anyhow::Result<String> {
     if format == "ir" {
         return Ok(json!({ "snapshot": w.snapshot, "data": w.data, "now": now }).to_string());
@@ -272,8 +312,9 @@ pub fn show(args: &Args) -> anyhow::Result<()> {
     }
     let mut last = String::new();
     loop {
-        let widgets = load(args)?;
-        let w = widgets.first().context("that widget has no snapshot yet")?;
+        let mut widgets = load(args)?;
+        let w = widgets.first_mut().context("that widget has no snapshot yet")?;
+        overlay(&mut w.data, args.option.as_deref());
         let text = show_text(w, &args.format, now_ms(), clock())?;
         if text != last {
             println!("{text}");
@@ -291,13 +332,17 @@ pub fn apply(args: &Args, action: &str) -> anyhow::Result<()> {
         .kind
         .as_deref()
         .context("apply needs a widget kind: nsh-widgets apply KIND ACTION")?;
+    apply_action(&store_root(args)?, kind, action)
+}
+
+pub(crate) fn apply_action(root: &Path, kind: &str, action: &str) -> anyhow::Result<()> {
     if !crate::config::valid_kind(kind) {
         bail!("{kind:?} is not a widget kind");
     }
     if !crate::config::valid_action(action) {
         bail!("{action:?} is not an action (inc:key, dec:key or toggle:key)");
     }
-    let base = store_root(args)?.join("nsh/widgets");
+    let base = root.join("nsh/widgets");
     let dir = base.join(kind);
     std::fs::create_dir_all(&dir)?;
     let mut data = read_json(&dir.join("data.json"))
