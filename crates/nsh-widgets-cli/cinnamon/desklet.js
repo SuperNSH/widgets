@@ -20,7 +20,7 @@ class NshWidgetDesklet extends Desklet.Desklet {
         this._card.connect('button-release-event', (_, event) => {
             const [x, y] = event.get_coords(), [px, py] = this._pressed ?? [x, y];
             const url = this._state?.snapshot?.url;
-            if (url && event.get_button() === 1 && Math.abs(x - px) <= 4 && Math.abs(y - py) <= 4) this._press(`open:${url}`);
+            if (url && event.get_button() === 1 && !onControl(event.get_source()) && Math.abs(x - px) <= 4 && Math.abs(y - py) <= 4) this._press(`open:${url}`);
             return Clutter.EVENT_PROPAGATE;
         });
         this.setHeader(metadata.name);

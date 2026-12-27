@@ -45,7 +45,12 @@ echo "window: ${WIDTH}x${HEIGHT}"
 xdotool mousemove --window "$id" 100 50 click 1
 wait_for grep -q '"count":2' "$kind/data.json"
 echo "ok: a press on the button counts"
-test ! -e "$work/opened"
+sleep 1
+if [ -e "$work/opened" ]; then
+  echo "a press on a button also opened the widget's url" >&2
+  exit 1
+fi
+echo "ok: a press on a button does not open the url"
 
 xdotool mousemove --window "$id" 100 $((HEIGHT - 30)) click 1
 wait_for test -s "$work/opened"
