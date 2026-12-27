@@ -1,0 +1,21 @@
+name: tmp-bindings
+
+on:
+  push:
+    branches: [feat/windows-widgets]
+
+permissions:
+  contents: read
+
+jobs:
+  bindings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
+          components: rustfmt
+      - run: scripts/widgets-bindings.sh
+      - run: cat crates/nsh-widgets-cli/src/win/bindings.rs
