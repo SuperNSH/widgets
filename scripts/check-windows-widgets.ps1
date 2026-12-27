@@ -44,7 +44,7 @@ try {
     $dir = Join-Path $installed.InstallLocation 'nsh\assets\.nsh-widgets\windows'
     $hostExe = Join-Path $dir 'nsh-widgets-host.exe'
     Assert (Test-Path $hostExe) 'the installed app carries the widget host where the app looks for it'
-    Assert ((Get-ChildItem $installed.InstallLocation -Filter *.exe).Count -ge 1) 'the app program is at the package root'
+    Assert (@(Get-ChildItem $installed.InstallLocation -Filter *.exe).Count -ge 1) 'the app program is at the package root'
     [xml]$manifest = Get-Content (Join-Path $installed.InstallLocation 'AppxManifest.xml') -Raw
     Assert ($manifest.OuterXml.Contains('com.microsoft.windows.widgets')) 'the manifest declares a widget provider'
 
