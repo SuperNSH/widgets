@@ -95,6 +95,11 @@ jobs:
       - name: The macOS extension has App Intents metadata
         if: runner.os == 'macOS'
         run: test -d examples/demo/.nsh-widgets/macosx/NshWidgets.appex/Contents/Resources/Metadata.appintents
+      - name: The Mac and simulator extensions run on Apple silicon and Intel
+        if: runner.os == 'macOS'
+        run: |
+          lipo examples/demo/.nsh-widgets/macosx/NshWidgets.appex/Contents/MacOS/NshWidgets -verify_arch arm64 x86_64
+          lipo examples/demo/.nsh-widgets/iphonesimulator/NshWidgets.appex/NshWidgets -verify_arch arm64 x86_64
 
   package:
     runs-on: ubuntu-latest
@@ -116,6 +121,11 @@ jobs:
           save-cache: ${{ github.ref == 'refs/heads/master' }}
           pr-comment: false
       - run: scripts/publish-crates.sh verify
+      - name: The committed widget provider bindings match the generator
+        run: |
+          rustup component add rustfmt
+          scripts/widgets-bindings.sh
+          git diff --exit-code crates/nsh-widgets-cli/src/win/bindings.rs
       - name: Install NSH
         run: |
           curl -fsSL https://nsh.dev/install.sh | sh
@@ -247,6 +257,69 @@ jobs:
           cargo run -q -p nsh-widgets-cli -- cinnamon Dashboard --group dev.supernsh.widgets.demo --out /tmp/c
           cargo run -q -p nsh-widgets-cli -- window Dashboard --group dev.supernsh.widgets.demo --out /tmp/w
           node --check /tmp/c/desklet.js && node --check /tmp/w/window.js
+      - name: Install what the GTK window needs
+        run: sudo apt-get update && sudo apt-get install -y gjs gir1.2-gtk-3.0 xvfb xdotool
+      - name: A press on the GTK window reaches its button and the widget's url
+        run: |
+          cargo build -q -p nsh-widgets-cli
+          xvfb-run -a scripts/check-linux-window.sh target/debug/nsh-widgets
+
+  windows-widgets:
+    name: Windows widgets (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
+      - name: Install NSH
+        shell: pwsh
+        run: |
+          irm https://nsh.dev/install.ps1 | iex
+          "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
+        with:
+          version: v2.5.1
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: windows-widgets-${{ matrix.os }}
+          cache-key-prefix: kache-windows-widgets-${{ matrix.os }}
+          max-size: 2GiB
+          save-cache: ${{ github.ref == 'refs/heads/master' }}
+          pr-comment: false
+      - name: Build the command and the widget host
+        run: cargo build --release -p nsh-widgets-cli
+      - name: Build the demo's Windows widgets
+        run: |
+          cargo run --release -p nsh-widgets-cli -- build --app examples/demo --only windows
+          cargo run --release -p nsh-widgets-cli -- check --app examples/demo
+      - name: The desktop widget window draws, takes presses, moves and closes
+        shell: pwsh
+        run: ./scripts/check-windows-window.ps1 -HostExe target/release/nsh-widgets-host.exe -Out "$env:RUNNER_TEMP/window"
+      - name: The app's API opens and closes the window
+        env:
+          NSH_WIDGETS_HOST: ${{ github.workspace }}\target\release\nsh-widgets-host.exe
+          NSH_WIDGETS_DIR: ${{ runner.temp }}\api-store
+        run: cargo test --release -p nsh-widgets --test window -- --ignored
+      - name: Package the demo as MSIX
+        shell: pwsh
+        working-directory: examples/demo
+        run: nsh package App.tsx --target windows --format msix --app-version 0.1.0 --build 1 --out "$env:RUNNER_TEMP/msix"
+      - name: The Widgets Board package installs and Windows starts its provider
+        shell: powershell
+        run: |
+          $package = (Get-ChildItem "$env:RUNNER_TEMP/msix" -Filter *.msix | Select-Object -First 1).FullName
+          ./scripts/check-windows-widgets.ps1 -Cli target/release/nsh-widgets.exe -Package $package -App examples/demo -Out "$env:RUNNER_TEMP/board"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-widget-pictures-${{ matrix.os }}
+          path: ${{ runner.temp }}/window/*.png
+          if-no-files-found: warn
 
   demo:
     name: demo (${{ matrix.name }})
@@ -299,8 +372,11 @@ jobs:
           max-size: 2GiB
           save-cache: ${{ github.ref == 'refs/heads/master' }}
           pr-comment: false
+      - name: Build the Windows widget host
+        if: matrix.target == 'windows'
+        run: cargo build --release -p nsh-widgets-cli
       - name: Build the widget extensions and Android library
-        run: cargo run -p nsh-widgets-cli -- build --app examples/demo
+        run: cargo run -p nsh-widgets-cli -- build --app examples/demo ${{ matrix.target == 'windows' && '--host target/release/nsh-widgets-host.exe' || '' }}
       - name: Package
         shell: bash
         working-directory: examples/demo

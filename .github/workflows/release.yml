@@ -36,6 +36,7 @@ jobs:
           - { os: macos-latest, target: x86_64-apple-darwin }
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -53,8 +54,10 @@ jobs:
           exe=target/${{ matrix.target }}/release/nsh-widgets
           [ -f "$exe.exe" ] && exe="$exe.exe"
           cp "$exe" README.md LICENSE "$name/"
+          host=target/${{ matrix.target }}/release/nsh-widgets-host.exe
+          if [ -f "$host" ]; then cp "$host" "$name/"; fi
           tar czf "$name.tar.gz" "$name"
-          # Windows runners have sha256sum but no shasum.
+          # why: Windows runners have sha256sum but no shasum.
           if command -v shasum > /dev/null; then shasum -a 256 "$name.tar.gz"; else sha256sum "$name.tar.gz"; fi > "$name.tar.gz.sha256"
       - uses: softprops/action-gh-release@72f2c25fcb47643c292f7107632f7a47c1df5cd8
         with:
