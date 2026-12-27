@@ -56,6 +56,7 @@ Add the crate to `Cargo.toml`:
 ```toml
 [dependencies]
 nsh-widgets = "0.8"
+serde_json = "1"
 ```
 
 ```rust
@@ -106,18 +107,22 @@ After `nsh add nsh-widgets`, import as below. From a local checkout instead, add
 A widget in TSX, from `examples/demo/widgets/counter.ts`:
 
 ```ts
-import { ActionButton, ButtonRow, Card, Gap, Header, LinkButton, Stat } from "nsh-widgets/kit";
+import { setTheme } from "nsh-widgets/base";
+import { ActionButton, ButtonRow, Card, Gap, Header, LinkButton, Stat, kitTheme } from "nsh-widgets/kit";
 
-Card(
-  Header("NSH WIDGETS", platform),
-  Gap(),
-  Stat("{count}", "{label}"),
-  Gap(),
-  ButtonRow(
-    [ActionButton("+1", "inc:count"), ActionButton("-1", "dec:count", { variant: "secondary" })],
-    LinkButton("Open", "nshwidgets://widget/Counter", { hide: "small:hidden" }),
-  ),
-);
+export function counterWidget(platform: string) {
+  setTheme(kitTheme);
+  return Card(
+    Header("NSH WIDGETS", platform),
+    Gap(),
+    Stat("{count}", "{label}"),
+    Gap(),
+    ButtonRow(
+      [ActionButton("+1", "inc:count"), ActionButton("−1", "dec:count", { variant: "secondary" })],
+      LinkButton("Open", "nshwidgets://widget/Counter", { hide: "small:hidden" }),
+    ),
+  );
+}
 ```
 
 Published and fed from the app (`examples/demo/App.tsx`):
