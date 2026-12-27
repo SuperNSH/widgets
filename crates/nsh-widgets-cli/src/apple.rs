@@ -31,12 +31,13 @@ impl Platform {
         }
     }
 
-    fn triple(self, config: &Config) -> String {
+    pub fn triples(self, config: &Config) -> Vec<String> {
         let t = &config.deployment_target;
+        let both = ["arm64", "x86_64"];
         match self {
-            Platform::Simulator => format!("arm64-apple-ios{}-simulator", t.ios),
-            Platform::Device => format!("arm64-apple-ios{}", t.ios),
-            Platform::Mac => format!("arm64-apple-macos{}", t.macos),
+            Platform::Simulator => both.map(|a| format!("{a}-apple-ios{}-simulator", t.ios)).to_vec(),
+            Platform::Device => vec![format!("arm64-apple-ios{}", t.ios)],
+            Platform::Mac => both.map(|a| format!("{a}-apple-macos{}", t.macos)).to_vec(),
         }
     }
 
@@ -315,40 +316,58 @@ pub fn build(app_dir: &Path, app: &App, config: &Config, platform: Platform) -> 
         Command::new("xcrun").args(["--sdk", sdk, "--show-sdk-path"]),
         "xcrun --show-sdk-path",
     )?;
-    let triple = platform.triple(config);
     let exe = exe_dir.join(MODULE);
-    let constvals = work.join(format!("{MODULE}.swiftconstvalues"));
-    run(
-        Command::new("xcrun")
-            .args([
-                "--sdk",
-                sdk,
-                "swiftc",
-                "-parse-as-library",
-                "-application-extension",
-                "-O",
-                "-swift-version",
-                "5",
-                "-wmo",
-            ])
-            .args(["-target", &triple, "-sdk", &sdk_path, "-module-name", MODULE])
-            .arg("-emit-const-values-path")
-            .arg(&constvals)
-            .args(["-Xfrontend", "-const-gather-protocols-file", "-Xfrontend"])
-            .arg(work.join("protocols.json"))
-            .args([
-                "-Xlinker",
-                "-e",
-                "-Xlinker",
-                "_NSExtensionMain",
-                "-framework",
-                "Foundation",
-                "-o",
-            ])
-            .arg(&exe)
-            .args(&sources),
-        "swiftc",
-    )?;
+    let mut slices = Vec::new();
+    for triple in platform.triples(config) {
+        let arch = work.join(triple.split('-').next().context("target triple")?);
+        fs::create_dir_all(&arch)?;
+        let slice = arch.join(MODULE);
+        let constvals = arch.join(format!("{MODULE}.swiftconstvalues"));
+        run(
+            Command::new("xcrun")
+                .args([
+                    "--sdk",
+                    sdk,
+                    "swiftc",
+                    "-parse-as-library",
+                    "-application-extension",
+                    "-O",
+                    "-swift-version",
+                    "5",
+                    "-wmo",
+                ])
+                .args(["-target", &triple, "-sdk", &sdk_path, "-module-name", MODULE])
+                .arg("-emit-const-values-path")
+                .arg(&constvals)
+                .args(["-Xfrontend", "-const-gather-protocols-file", "-Xfrontend"])
+                .arg(work.join("protocols.json"))
+                .args([
+                    "-Xlinker",
+                    "-e",
+                    "-Xlinker",
+                    "_NSExtensionMain",
+                    "-framework",
+                    "Foundation",
+                    "-o",
+                ])
+                .arg(&slice)
+                .args(&sources),
+            "swiftc",
+        )?;
+        slices.push((triple, slice, constvals));
+    }
+    let (triple, slice, constvals) = slices.first().context("no target")?;
+    if slices.len() > 1 {
+        run(
+            Command::new("xcrun")
+                .args(["lipo", "-create", "-output"])
+                .arg(&exe)
+                .args(slices.iter().map(|s| &s.1)),
+            "lipo",
+        )?;
+    } else {
+        fs::copy(slice, &exe)?;
+    }
 
     let list: String = sources.iter().map(|p| format!("{}\n", p.display())).collect();
     fs::write(work.join("sources.txt"), list)?;
@@ -382,14 +401,14 @@ pub fn build(app_dir: &Path, app: &App, config: &Config, platform: Platform) -> 
                 "--deployment-target",
                 target,
                 "--target-triple",
-                &triple,
+                triple,
                 "--source-file-list",
             ])
             .arg(work.join("sources.txt"))
             .arg("--swift-const-vals-list")
             .arg(work.join("constvals.txt"))
             .arg("--binary-file")
-            .arg(&exe)
+            .arg(slice)
             .args(["--compile-time-extraction", "--force"]),
         "appintentsmetadataprocessor",
     )?;
