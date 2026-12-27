@@ -1,6 +1,6 @@
 # Capabilities by platform
 
-One tree, five native renderers. iOS and macOS share the SwiftUI renderer ([`NshWidgets.swift`](../crates/nsh-widgets-cli/renderer/NshWidgets.swift), with [`NshActivities.swift`](../crates/nsh-widgets-cli/renderer/NshActivities.swift) for Live Activities); Android has the RemoteViews renderer ([`NshWidgets.java`](../android/src/dev/supernsh/widgets/NshWidgets.java)); KDE Plasma has a QML renderer ([`NshNode.qml`](../crates/nsh-widgets-cli/plasma/NshNode.qml), see [below](#kde-plasma)); GNOME Shell and Cinnamon have an St renderer ([`st.js`](../crates/nsh-widgets-cli/js/st.js), see [below](#gnome-shell)); X11 and layer-shell desktops have a GTK one ([`gtk.js`](../crates/nsh-widgets-cli/js/gtk.js)). This page lists where they differ and why.
+One tree, six native renderers. iOS and macOS share the SwiftUI renderer ([`NshWidgets.swift`](../crates/nsh-widgets-cli/renderer/NshWidgets.swift), with [`NshActivities.swift`](../crates/nsh-widgets-cli/renderer/NshActivities.swift) for Live Activities); Android has the RemoteViews renderer ([`NshWidgets.java`](../android/src/dev/supernsh/widgets/NshWidgets.java)); KDE Plasma has a QML renderer ([`NshNode.qml`](../crates/nsh-widgets-cli/plasma/NshNode.qml), see [below](#kde-plasma)); GNOME Shell and Cinnamon have an St renderer ([`st.js`](../crates/nsh-widgets-cli/js/st.js), see [below](#gnome-shell)); X11 and layer-shell desktops have a GTK one ([`gtk.js`](../crates/nsh-widgets-cli/js/gtk.js)); Windows has a Direct2D window and an Adaptive Card for the Widgets Board (see [below](#windows)). This page lists where they differ and why.
 
 The iOS and Android columns were seen on the iOS 27 simulator and an Android 17 (API 37) emulator, or read from the platform's API where noted. The macOS column follows from the shared renderer; the 0.1.0 features were seen on a Mac desktop, the 0.2.0 ones (options, lists) were not. See [status.md](status.md).
 
@@ -52,11 +52,41 @@ The iOS and Android columns were seen on the iOS 27 simulator and an Android 17 
 
 **iOS gallery cache.** New kinds appear in the widget gallery only after restarting the simulator (SpringBoard) when the gallery cached the old kinds. The simulator sometimes redraws one press late.
 
-**macOS.** Needs a real signing identity (a free Personal Team works) and a team-prefixed App Group in `macosAppGroup`. The app must run from a LaunchServices-indexed place such as `~/Applications`, or App Intents fail with "There is no metadata". New kinds need a `CFBundleVersion` bump (`build` in `nsh.json`). The extension is built for arm64 only.
+**macOS.** Needs a real signing identity (a free Personal Team works) and a team-prefixed App Group in `macosAppGroup`. The app must run from a LaunchServices-indexed place such as `~/Applications`, or App Intents fail with "There is no metadata". New kinds need a `CFBundleVersion` bump (`build` in `nsh.json`). The extension is built for arm64 and x86_64.
 
-**Linux and Windows.** KDE Plasma draws widgets through a generated plasmoid, GNOME Shell through an extension, Cinnamon through a desklet and other desktops through a window (all below); Windows has no widget host for them. Once the app calls `configure(name)`, the store lives in `$XDG_DATA_HOME/nsh-widgets/<name>` (`~/.local/share/...` without it, `%LOCALAPPDATA%` on Windows), or in `NSH_WIDGETS_DIR` when set. `reload` does nothing. `nsh-widgets show KIND --group <name> [--follow] [--format waybar]` draws a widget as text (progress as `▓░`, bars as a sparkline, toggles as `☑`/`☐`, timers counting) or as Waybar JSON, whose bar text comes from the `accessory` tree. Without a name or the variable, calls fail with `no_group_configured`.
+**Linux and Windows.** KDE Plasma draws widgets through a generated plasmoid, GNOME Shell through an extension, Cinnamon through a desklet and other desktops through a window (all below); Windows through [its own window and the Widgets Board](#windows). Once the app calls `configure(name)`, the store lives in `$XDG_DATA_HOME/nsh-widgets/<name>` (`~/.local/share/...` without it, `%LOCALAPPDATA%` on Windows), or in `NSH_WIDGETS_DIR` when set. `reload` does nothing. `nsh-widgets show KIND --group <name> [--follow] [--format waybar]` draws a widget as text (progress as `▓░`, bars as a sparkline, toggles as `☑`/`☐`, timers counting) or as Waybar JSON, whose bar text comes from the `accessory` tree. Without a name or the variable, calls fail with `no_group_configured`.
 
-**Web.** No store: calls fail with `no_group_configured`, or `unsupported` once a name is configured.
+**Web.** A web page cannot put a widget on a home screen or desktop, so there is no widget host and no store: calls fail with `no_group_configured`, or `unsupported` once a name is configured.
+
+## Windows
+
+The window is `nsh-widgets-host.exe`, a Win32 layered window drawn with Direct2D and DirectWrite. The Widgets Board is drawn by Windows from an [Adaptive Card](https://learn.microsoft.com/windows/apps/develop/widgets/widgets-create-a-template) that the same program sends as a [widget provider](https://learn.microsoft.com/windows/apps/develop/widgets/widget-providers).
+
+| Feature | Desktop window | Widgets Board |
+|---|---|---|
+| Needs | Windows 10 1809 or later | Windows 11, the MSIX from `nsh-widgets msix`, Windows App Runtime 2 |
+| Sizes | `small` 170x170, `medium` 340 wide, `large` 340x360; grows to fit. The first of `medium`, `small`, `large` the kind lists | the kind's `small`, `medium`, `large`, chosen by the user |
+| Layout | as the GTK window | `Container` and `ColumnSet`; `gap` becomes the nearest spacing; `pad` is Windows' |
+| Colours | any | backgrounds and gradients are pictures; text takes the card's named colours nearest to `fg` |
+| Light and dark | follows the app theme | follows the Board |
+| Text | Segoe UI, one line, ellipsis | five sizes, normal or bold |
+| Corner radius | yes | Windows' |
+| `progress`, `bars` | drawn | pictures |
+| `timer`, `clock` | every second or so | at most every 10 seconds while the Board is open |
+| Buttons | yes | a row holding only buttons is a button bar; a lone button is a button |
+| `toggle` | ☑ or ☐ row | ☑ or ☐ row |
+| `list` | scrolls in 160 pixels, `large` taller | the first `max` items |
+| Widget `url` and `open:` | opens any scheme except `file` | the same |
+| Options | right-click menu | "Customize widget" |
+| Fonts | Segoe UI only | the Board's font |
+| Live Activities, controls | `unsupported` | none |
+
+Limits:
+
+- The window is under other windows, so "Show desktop" can hide it until another window is raised.
+- The window does not start with Windows until the user picks that in its menu. A packaged (MSIX) app has no such menu entry.
+- Data a packaged app writes under `%LOCALAPPDATA%` is private to the package. `nsh-widgets show` run outside it does not see it.
+- The Windows App SDK is not in the window's path: it works without the runtime.
 
 ## KDE Plasma
 
@@ -75,10 +105,12 @@ The iOS and Android columns were seen on the iOS 27 simulator and an Android 17 
 | `rotate` | changes child every `interval` seconds |
 | `toggle` | a ☑ or ☐ row, struck through when on |
 | Buttons | `inc`, `dec`, `toggle` run `nsh-widgets apply`, which changes the data and queues the event; `open:` opens the URL |
+| Widget `url` | a click outside the buttons opens it (not yet seen on a desktop) |
+| Options | `--option VALUE` when generating |
 | `list` | a scrolling `ListView` of the first `max` items |
 | `hide` | `small` under 200 pixels wide, `medium` under 450, else `large`; `inline` in a panel |
 | In a panel | the `accessory` tree; clicking opens the full widget |
-| Not supported | the widget `url`, options, Live Activities, controls |
+| Not supported | Live Activities, controls |
 | Updates | polled every two seconds, so a change in the app shows within about two seconds |
 
 ## GNOME Shell
@@ -101,13 +133,15 @@ The iOS and Android columns were seen on the iOS 27 simulator and an Android 17 
 | Buttons | `inc`, `dec`, `toggle` run `nsh-widgets apply`; `open:` opens the URL and closes the popup. A URL nothing handles is logged |
 | `list` | a scrolling list of the first `max` items, 160 pixels high at most, that keeps its place between updates |
 | `hide` | `medium` in the popup, `inline` in the bar |
-| Not supported | the widget `url`, options, Live Activities, controls |
+| Widget `url` | a click outside the buttons opens it (not yet seen on a desktop) |
+| Options | `--option VALUE` when generating |
+| Not supported | Live Activities, controls |
 | Updates | polled every two seconds |
 
 ## Cinnamon, X11 and layer-shell
 
 The Cinnamon desklet draws with the GNOME renderer ([`st.js`](../crates/nsh-widgets-cli/js/st.js)), so the table above holds for it, except that the `root` tree is on the desktop, there is no bar form, and light or dark follows Cinnamon. Run on Cinnamon 6.0, 6.4 and 6.6.
 
-`nsh-widgets window` draws with GTK 3 ([`gtk.js`](../crates/nsh-widgets-cli/js/gtk.js)): the same limits, except that `br` gradients are diagonal. It draws only the `root` tree. Run on Xfce (X11), sway, KWin and labwc (layer-shell).
+`nsh-widgets window` draws with GTK 3 ([`gtk.js`](../crates/nsh-widgets-cli/js/gtk.js)): the same limits, except that `br` gradients are diagonal. It draws only the `root` tree. A click outside the buttons opens the widget `url`; CI presses it on a virtual X server. Run on Xfce (X11), sway, KWin and labwc (layer-shell).
 
 **Preview.** `nsh-widgets preview` draws the IR as HTML with the same rules (sizes per family, root background and padding, templates, timers at the current time). It is a check, not a fourth renderer: the native renderers are the reference.

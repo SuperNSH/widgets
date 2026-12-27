@@ -7,6 +7,7 @@ Home-screen widgets for [Native Shell](https://nsh.dev) apps, in Rust and in TSX
 - KDE Plasma: a generated plasmoid whose QML renderer draws the same tree.
 - GNOME Shell and Cinnamon: a generated extension and desklet, drawn with St.
 - X11 desktops and Wayland compositors with layer-shell: a generated GTK 3 window that stays under other windows.
+- Windows: a desktop widget window that ships with the app, and the Widgets Board for MSIX packages.
 - Terminals and Waybar: `nsh-widgets show` prints a widget as text or JSON.
 
 The same trees drive iOS Live Activities. Widgets can offer a choice of values, draw lists, and add iOS 18 Control Center controls and Android Quick Settings tiles bound to a widget's data. Widget buttons change the data without the app; the app drains the presses later or listens for them.
@@ -85,7 +86,7 @@ fn publish() -> Result<(), WidgetError> {
 }
 ```
 
-On Apple platforms `configure` sets the App Group; an app packaged by `nsh-widgets build` can also read it from its Info.plist. Elsewhere, `NSH_WIDGETS_DIR` names the store root, and the default is the user's data directory. `Store` exposes the same store directly when an app wants its own path.
+On Apple platforms `configure` sets the App Group; an app packaged by `nsh-widgets build` can also read it from its Info.plist, and a Windows app from the widget files the build puts beside it. Elsewhere, `NSH_WIDGETS_DIR` names the store root, and the default is the user's data directory. `Store` exposes the same store directly when an app wants its own path.
 
 ## Install and use it in TSX
 
@@ -144,12 +145,12 @@ Widgets.onChange("Counter", (data) => {
 - `src/`: the Rust crate and native module: the store, the public API, `NativeWidgets`, and platform bridges.
 - `tsx/`: the TypeScript modules the root `nsh.json` exports: `base` (primitives and the class resolver), `kit` (styled components built from base), and the `Widgets` API.
 - `tests/`: Rust integration tests for the store.
-- `crates/nsh-widgets-cli/`: the `nsh-widgets` command, the Swift renderer and Live Activity sources it compiles into each app, the KDE Plasma QML, the GNOME/Cinnamon/window JavaScript, and the shared JS renderers.
+- `crates/nsh-widgets-cli/`: the `nsh-widgets` command, the Swift renderer and Live Activity sources it compiles into each app, the KDE Plasma QML, the GNOME/Cinnamon/window JavaScript, the shared JS renderers, and in `src/win/` the Windows widget window and Widgets Board provider (`nsh-widgets-host.exe`).
 - `examples/demo/`: the user-facing demo packaged for all nine targets.
 - `examples/tsx-app/`: the TSX example and `nsh test` suite.
 - `examples/rust-app/`: the Rust example and `nsh_testing::Headless` test.
 - `android/`, `swift/`, `build.rs`: the committed AAR, its Java sources and resources, the Swift bridge, and the Apple build hook.
-- `scripts/`: `build-aar.sh`, `check-aar.sh`, `check-nsh-add.sh`, `publish-crates.sh`, `release.sh`, and `gnome-probe/`.
+- `scripts/`: `build-aar.sh`, `check-aar.sh`, `check-nsh-add.sh`, `publish-crates.sh`, `release.sh`, `widgets-bindings.sh`, the `check-windows-*.ps1` and `check-linux-window.sh` CI checks, and `gnome-probe/`.
 - `docs/`: `brief.md`, `getting-started.md`, `ir.md`, `capabilities.md`, `decisions.md`, `status.md`, and `evidence/`.
 
 ## Platform support
@@ -162,8 +163,12 @@ Widgets.onChange("Counter", (data) => {
 | GNOME Shell 45 to 51 | generated extension: `accessory` tree in the top bar, `root` in the popup |
 | Cinnamon 6 | generated desklet, on the GNOME renderer |
 | X11 and layer-shell Wayland | generated GTK 3 window kept under other windows |
-| Windows, other Wayland compositors | no widget host; `nsh-widgets show` for terminals and Waybar |
-| Web | no store or widget host |
+| Windows 10 1809 and later | desktop widget window, opened by the app |
+| Windows 11 | Widgets Board, for an MSIX package made with `nsh-widgets msix` |
+| Other Wayland compositors | no widget host; `nsh-widgets show` for terminals and Waybar |
+| Web | no widget host: browsers give a page no home-screen widget |
+
+On Windows, CI draws the window, presses its buttons, drags it and closes it, and has Windows start the Widgets Board provider from the installed package. Nobody has looked at the Widgets Board itself or tried either on a real PC.
 
 Verified on the iOS 27 simulator, an Android 17 (API 37) emulator, KDE Plasma 5.27 and 6.3, GNOME Shell 45 to 51, Cinnamon 6.0/6.4/6.6, Xfce and sway. Physical iPhone and Android devices are not tested, and the macOS rendering of options and lists is unverified. Details and screenshots are in [docs/status.md](docs/status.md).
 
@@ -178,9 +183,10 @@ CI runs on every push to `master` and on pull requests:
 - **Package**: `scripts/publish-crates.sh verify` and `scripts/check-nsh-add.sh`, which installs the packaged crate into a fresh TSX app with `nsh add --path` and checks all three exports.
 - **Cross-check** for iOS, the iOS simulator, Android and wasm: Clippy for each target.
 - **Android library**: `scripts/check-aar.sh` rebuilds the AAR from its sources and compares it with the committed one; a stale AAR is uploaded as an artifact.
-- **Apple extension**, in the macOS Rust job: builds and checks the demo's iOS simulator and macOS widget extensions with `nsh-widgets build`.
+- **Apple extension**, in the macOS Rust job: builds and checks the demo's iOS simulator and macOS widget extensions with `nsh-widgets build`, and checks both hold arm64 and x86_64.
+- **Windows widgets**, on x64 and arm64: `scripts/check-windows-window.ps1` draws, presses, drags and closes the desktop window; `scripts/check-windows-widgets.ps1` installs the MSIX and has Windows start the widget provider.
 - **TypeScript**: `nsh check`, `nsh build` with no warnings, and `nsh test` in `examples/tsx-app`, plus `nsh check` in `examples/demo`.
-- **Linux renderers**: generates a Plasma 5 and Plasma 6 plasmoid, a GNOME extension, a Cinnamon desklet and a desktop window, and syntax-checks the JavaScript.
+- **Linux renderers**: generates a Plasma 5 and Plasma 6 plasmoid, a GNOME extension, a Cinnamon desklet and a desktop window, syntax-checks the JavaScript, and presses the GTK window on a virtual X server.
 - **Demo**, on `master` only (or manual dispatch with `demo: true`): packages `examples/demo` for macOS, Linux and Windows (x86_64 and arm64), the iOS simulator, Android and web, then replaces the `latest` release with those builds. The macOS and iOS simulator builds are added when their jobs finish; until then the release keeps the previous ones.
 - **Pages**, on `master` only: deploys the web build to https://supernsh.github.io/widgets/.
 
@@ -190,6 +196,7 @@ Nothing here builds on a developer's machine. Compile, test and package in CI, a
 
 - NSH 0.11.1 or later, with `ios.extensions`, `macos.extensions` and `android.libraries` support.
 - For Apple targets: macOS with Xcode 26 or later, including `appintentsmetadataprocessor`.
+- For Windows: Windows, to build `nsh-widgets-host.exe` into the app; `nsh-widgets msix` also needs the Windows SDK, and the PC the Windows App Runtime 2.
 - KDE Plasma 5 or 6 with `kpackagetool5` or `kpackagetool6`, GNOME Shell 45 to 51, Cinnamon 6, or GJS with GTK 3 and gtk-layer-shell on Wayland. Each host needs the `nsh-widgets` binary on the machine it runs on.
 
 ## License

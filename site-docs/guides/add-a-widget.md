@@ -114,7 +114,7 @@ nsh package --target ios-simulator
 
 `build` compiles the Apple extensions (on macOS only), writes the app's Android widget library under `.nsh-widgets/`, and updates `nsh.json`. Run it again after you edit `widgets.json`. Changing a tree or its data needs no rebuild. Keep `.nsh-widgets/` out of version control.
 
-`nsh package` also accepts `ios`, `android` and `macos` as targets.
+`nsh package` also accepts `ios`, `android`, `macos` and `windows` as targets.
 
 ## Check a layout without a device
 

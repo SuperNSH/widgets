@@ -1,6 +1,6 @@
 # Status
 
-Verified on 23 and 24 November 2026 with the demo ([`examples/demo`](../examples/demo)). Screenshots are under [`evidence/`](evidence/). The current version is 0.4.1, published on crates.io. 0.4.0 has its own section [below](#24-november-2026-040).
+Verified on 23 and 24 November 2026 with the demo ([`examples/demo`](../examples/demo)). Screenshots are under [`evidence/`](evidence/). The current version is 0.8.0, published on crates.io. Windows widgets are [unreleased](#windows-unreleased). 0.4.0 has its own section [below](#24-november-2026-040).
 
 ## Summary
 

@@ -64,6 +64,6 @@ pub fn bump() -> Result<i64, WidgetError> {
 }
 ```
 
-The Rust version shows the widget calls only. On Linux, call `nsh_widgets::configure` first.
+The Rust version shows the widget calls only. On Linux and Windows, call `nsh_widgets::configure` first.
 
 A full Rust app is in [examples/rust-app](https://github.com/SuperNSH/widgets/blob/master/examples/rust-app/src/lib.rs), and the demo with eight kinds is in [examples/demo](https://github.com/SuperNSH/widgets/blob/master/examples/demo/App.tsx).

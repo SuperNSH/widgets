@@ -45,4 +45,6 @@ nsh-widgets show Counter --group dev.example.app --follow --format waybar
 
 `nsh-widgets apply Counter inc:count --group dev.example.app` runs an action the way a widget button does.
 
+For a kind with `options`, pass `--option VALUE` when you generate a host. Clicking a widget outside its buttons opens its `url`.
+
 Tested desktop versions are listed in [status](https://github.com/SuperNSH/widgets/blob/master/docs/status.md).

@@ -160,32 +160,36 @@ The calls:
 | `Widgets.takeActions()` | Button presses since the last call, oldest first, each returned once: `{ id, kind, action, at }`. |
 | `Widgets.reload(kind)` | Redraws placed widgets of the kind. |
 | `Widgets.onChange(kind, listener)` | Calls `listener` with the data each time a widget button changes it. Returns a stop function. Stops by itself where there is no widget host. |
-| `Widgets.configure(group)` | Uses another App Group on iOS and macOS. On Linux and Windows it names the store `nsh-widgets show --group` and the KDE plasmoid read. Android ignores it. |
+| `Widgets.configure(group)` | Uses another App Group on iOS and macOS. On Linux and Windows it names the store the desktop hosts read. Android ignores it. |
+| `Widgets.openWindow(kind)` | Windows: opens the kind's desktop widget window. Returns a promise. |
+| `Widgets.closeWindow(kind)` | Windows: closes it. Returns a promise. |
 | `Widgets.startActivity(kind, data?)` | Starts `kind` as an iOS Live Activity, replacing a running one of the same kind. |
 | `Widgets.updateActivity(kind, data)` | Replaces the running activity's data. |
 | `Widgets.endActivity(kind)` | Ends the running activity, if any. |
 
-Calls throw `WidgetError` with a stable `code`: `invalid_kind`, `invalid_action`, `invalid_json`, `no_app_group`, `no_group_configured`, `io`, `unsupported`, and for Live Activities `activities_disabled`, `no_activity`, `activity_refused`.
+Calls throw `WidgetError` with a stable `code`: `invalid_kind`, `invalid_action`, `invalid_json`, `no_app_group`, `no_group_configured`, `io`, `unsupported`, for Live Activities `activities_disabled`, `no_activity`, `activity_refused`, and for the Windows window `no_widget_host`.
 
-The Rust API is the same set: `configure`, `set_ui`, `set_data`, `update_data`, `data`, `take_actions`, `reload`, `start_activity`, `update_activity`, `end_activity`, `next_change` (async), and `store` for direct access.
+The Rust API is the same set: `configure`, `set_ui`, `set_data`, `update_data`, `data`, `take_actions`, `reload`, `start_activity`, `update_activity`, `end_activity`, `open_window`, `close_window`, `next_change` (async), and `store` for direct access.
 
 ## 6. Build and package
 
 ```sh
 nsh-widgets build                       # every platform this host can build
-nsh-widgets build --only android        # repeatable: --only ios --only macos
+nsh-widgets build --only android        # repeatable: --only ios --only windows
 nsh-widgets check                       # widgets.json is valid and nsh.json is up to date
-nsh package --target ios-simulator      # or ios, android, macos
+nsh package --target ios-simulator      # or ios, android, macos, windows
 ```
 
 `build` reads `widgets.json` and `nsh.json`, then:
 
 - On macOS, builds `.nsh-widgets/iphonesimulator/NshWidgets.appex`, `.nsh-widgets/iphoneos/NshWidgets.appex` and `.nsh-widgets/macosx/NshWidgets.appex` with `swiftc` (no Xcode project), including App Intents metadata.
+- On Windows, copies `nsh-widgets-host.exe` and a list of the kinds into `.nsh-widgets/windows`. See [Windows](#windows).
 - Writes `.nsh-widgets/android/nsh-widgets-app.aar`: one provider slot per kind, its `appwidget-provider` XML and description string, the option values of kinds that have them, and one tile service per control.
 - Updates `nsh.json`, keeping your own keys:
   - `ios.entitlements` gets the App Group, `ios.infoPlist.NshWidgetsAppGroup` is set, `ios.infoPlist.NSSupportsLiveActivities` is set when `activities` is not empty (and removed when it is), and `ios.extensions` gets the extension (`path`, `simulatorPath`, its entitlements).
   - `macos` gets the same with the macOS group; the extension's entitlements add `com.apple.security.app-sandbox`.
   - `android.libraries` gets the app's AAR.
+  - `windows.assets` gets `.nsh-widgets/windows`.
 
 Run `build` again after editing `widgets.json`. Changing the widget tree or data needs no rebuild; the app writes those at run time.
 
@@ -284,9 +288,43 @@ A press writes `data.json`, appends an event to `actions.jsonl` like a widget bu
 - Android: each control gets a tile slot, `NshTileService$Slot1` to `$Slot8`, with its data kind, key or action and icon in the app's manifest. Users add the tiles from the Quick Settings editor.
 - macOS: no controls.
 
-## Linux and Windows
+## Windows
 
-The app keeps a store on the desktop once it names it. KDE Plasma can draw it with a generated plasmoid ([below](#kde-plasma)) GNOME Shell with a generated extension ([below](#gnome-shell)), Cinnamon with a desklet ([below](#cinnamon)) and other desktops with a window ([below](#x11-and-layer-shell)); Windows has no widget host for it, and `nsh-widgets show` prints it instead.
+A Windows app gets two kinds of widget from the same trees and data.
+
+**Desktop window.** Run `nsh-widgets build` on Windows, then `nsh package --target windows`. The build copies `nsh-widgets-host.exe` (it comes with `cargo install nsh-widgets-cli` and the release archive) into the app. The app opens the window itself:
+
+```ts
+if (platform() === "windows") {
+  Widgets.configure("group.com.example.app");
+  await Widgets.openWindow("Counter");
+}
+```
+
+- Use the `appGroup` of `widgets.json` as the name. The Widgets Board reads that store.
+- The window stays under other windows and off the taskbar. Drag it to move it; the place is remembered. Right-click it to choose an option, to start it with Windows, or to close it.
+- It stays open after the app closes. Buttons still change the data.
+- `openWindow` throws `no_widget_host` when the helper is not in the app. Under `nsh dev` it is found on `PATH`, or where `NSH_WIDGETS_HOST` points.
+- `nsh-widgets window KIND --group NAME` opens the same window from a terminal. `--anchor`, `--margin`, `--family small|medium|large`, `--option VALUE`, `--close` and `--png FILE` work with it.
+
+**Widgets Board (Windows 11).** The Board shows widgets only of apps with a package identity, so it needs the MSIX:
+
+```sh
+nsh-widgets build
+nsh package --target windows --format msix --out dist
+nsh-widgets msix --msix dist/<name>.msix --sign cert.pfx
+```
+
+- `msix` adds the widget provider to the manifest, makes a picture per kind for the widget picker, packs the package again and signs it. It needs the Windows SDK's `makeappx` and `signtool`. The certificate's password is read from `NSH_WINDOWS_CERT_PASSWORD`.
+- The certificate's subject must be the package's publisher (`windows.publisher` in `nsh.json`). A Store upload needs no `--sign`.
+- The PC needs the [Windows App Runtime 2](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads). The Store installs it; for other installs, install it first.
+- Users add the widgets from the Widgets Board (Win+W). A kind with `options` has "Customize widget" in its menu.
+
+The differences from other platforms are in [capabilities.md](capabilities.md#windows).
+
+## Linux
+
+The app keeps a store on the desktop once it names it. KDE Plasma can draw it with a generated plasmoid ([below](#kde-plasma)), GNOME Shell with a generated extension ([below](#gnome-shell)), Cinnamon with a desklet ([below](#cinnamon)) and other desktops with a window ([below](#x11-and-layer-shell)). `nsh-widgets show` prints it in a terminal.
 
 Naming the store:
 
@@ -381,7 +419,9 @@ The script draws the `root` tree, 340 pixels wide, in a window under the others.
 | `--anchor CORNER` | `top-left`, `top-right` (default), `bottom-left` or `bottom-right` |
 | `--margin X,Y` | Pixels from that corner. Default `24,24`. |
 
-The other options are `nsh-widgets gnome`'s. It is dark when `org.gnome.desktop.interface color-scheme` is `prefer-dark`, GTK prefers dark, or the GTK theme's name ends in `-dark`.
+The other options are `nsh-widgets gnome`'s.
+
+For a kind with `options`, the Linux hosts take `--option VALUE` when they are generated (the first value by default). Clicking the widget outside its buttons opens its `url`. It is dark when `org.gnome.desktop.interface color-scheme` is `prefer-dark`, GTK prefers dark, or the GTK theme's name ends in `-dark`.
 
 ## Platform notes
 
