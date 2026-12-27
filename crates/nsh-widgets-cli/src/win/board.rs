@@ -345,13 +345,20 @@ fn probe(out: &Path) -> anyhow::Result<()> {
         provider.cast::<IWidgetProvider2>()?;
         Ok(())
     })();
-    let widgets = WidgetManager::GetDefault()
-        .and_then(|m| m.GetWidgetInfos())
-        .map(|a| a.len());
+    let runtime = WidgetUpdateRequestOptions::CreateInstance(&HSTRING::from("nsh-widgets-check"))
+        .and_then(|o| o.SetTemplate(&HSTRING::from("{}")));
+    let manager = WidgetManager::GetDefault();
+    let found = if manager.is_ok() {
+        "GetWidgetInfos"
+    } else {
+        "GetDefault"
+    };
+    let widgets = manager.and_then(|m| m.GetWidgetInfos()).map(|a| a.len());
     let text = |e: windows::core::Error| format!("error: {e}");
     let report = json!({
         "provider": provider.map_or_else(text, |()| "ok".into()),
-        "widgetManager": widgets.map_or_else(text, |n| format!("ok: {n} pinned")),
+        "runtime": runtime.map_or_else(text, |()| "ok".into()),
+        "widgetManager": widgets.map_or_else(|e| format!("error at {found}: {e}"), |n| format!("ok: {n} pinned")),
     });
     std::fs::write(out, format!("{report}\n"))?;
     Ok(())

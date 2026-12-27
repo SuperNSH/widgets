@@ -55,7 +55,9 @@ try {
     Start-Sleep -Seconds 1
     Assert (Test-Path $report) 'the check ran inside the package'
     $result = Get-Content $report -Raw | ConvertFrom-Json
+    Get-AppxPackage *WebExperience*, *WidgetsPlatformRuntime* | ForEach-Object { Write-Host "widgets platform: $($_.Name) $($_.Version)" }
     Write-Host "widget manager: $($result.widgetManager)"
+    Assert ($result.runtime -eq 'ok') "the Windows App Runtime widget types load inside the package: $($result.runtime)"
     Assert ($result.provider -eq 'ok') "Windows starts the widget provider and calls it: $($result.provider)"
     Get-Process nsh-widgets-host -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "provider process: $($_.Id)" }
 } finally {
