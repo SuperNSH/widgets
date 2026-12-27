@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0] - 2026-12-28
+
+### Added
+
+- Windows: a desktop widget window, opened with `Widgets.openWindow(kind)` and closed with `closeWindow(kind)` (Rust: `open_window` and `close_window`). New error code `no_widget_host`; other platforms return `unsupported`.
+- Windows: `nsh-widgets msix` puts the app's widgets on the Widgets Board of an MSIX package. This has not been tried on a PC with the Widgets Board: CI only proves that the package installs and that Windows starts the provider.
+- `nsh-widgets build` has a `windows` target that adds `windows.assets` to `nsh.json`.
+- `--option VALUE` for the Linux widget hosts and `show`.
+
+### Fixed
+
+- The macOS and iOS simulator widget extensions are built for arm64 and x86_64.
+- A click on a Linux widget opens its `url`.
+- The demo sets its store group on Linux and Windows.
+
 ## [0.8.0] - 2026-12-27
 
 - Require NSH 0.11.1.
