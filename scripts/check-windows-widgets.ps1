@@ -56,6 +56,9 @@ try {
     Assert (Test-Path $report) 'the check ran inside the package'
     $result = Get-Content $report -Raw | ConvertFrom-Json
     '*WebExperience*', '*WidgetsPlatformRuntime*' | ForEach-Object { Get-AppxPackage $_ } | ForEach-Object { Write-Host "widgets platform: $($_.Name) $($_.Version)" }
+    $framework = Get-AppxPackage Microsoft.WindowsAppRuntime.2 | Select-Object -First 1
+    (Select-String -Path (Join-Path $framework.InstallLocation 'AppxManifest.xml') -Pattern 'Microsoft\.Windows\.Widgets\.[A-Za-z.]+' -AllMatches).Matches.Value | Sort-Object -Unique | ForEach-Object { Write-Host "runtime registers: $_" }
+    Write-Host "widget manager class: $($result.managerClass)"
     Write-Host "widget manager: $($result.widgetManager)"
     Assert ($result.runtime -eq 'ok') "the Windows App Runtime widget types load inside the package: $($result.runtime)"
     Assert ($result.provider -eq 'ok') "Windows starts the widget provider and calls it: $($result.provider)"

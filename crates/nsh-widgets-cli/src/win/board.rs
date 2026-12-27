@@ -17,7 +17,7 @@ use windows::{
         },
         UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
     },
-    core::{BOOL, GUID, HSTRING, IUnknown, Interface, PCWSTR, Ref, implement, w},
+    core::{BOOL, GUID, HSTRING, IInspectable, IUnknown, Interface, PCWSTR, Ref, implement, w},
 };
 
 use super::{
@@ -347,6 +347,7 @@ fn probe(out: &Path) -> anyhow::Result<()> {
     })();
     let runtime = WidgetUpdateRequestOptions::CreateInstance(&HSTRING::from("nsh-widgets-check"))
         .and_then(|o| o.SetTemplate(&HSTRING::from("{}")));
+    let class = windows::core::factory::<WidgetManager, IInspectable>();
     let manager = WidgetManager::GetDefault();
     let found = if manager.is_ok() {
         "GetWidgetInfos"
@@ -358,6 +359,7 @@ fn probe(out: &Path) -> anyhow::Result<()> {
     let report = json!({
         "provider": provider.map_or_else(text, |()| "ok".into()),
         "runtime": runtime.map_or_else(text, |()| "ok".into()),
+        "managerClass": class.map_or_else(text, |_| "ok".into()),
         "widgetManager": widgets.map_or_else(|e| format!("error at {found}: {e}"), |n| format!("ok: {n} pinned")),
     });
     std::fs::write(out, format!("{report}\n"))?;
