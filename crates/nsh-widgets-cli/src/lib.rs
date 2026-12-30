@@ -389,7 +389,7 @@ fn doctor(app: &Path) -> anyhow::Result<()> {
         }
     }
     probe("nsh", Command::new("nsh").arg("--version"));
-    println!("note packaging widget extensions needs NSH 0.11.1 or later; the 0.6.0 and 0.6.1 releases cannot");
+    println!("note packaging widget extensions needs NSH 0.12.0 or later; the 0.6.0 and 0.6.1 releases cannot");
     if cfg!(target_os = "macos") {
         signing::report(app);
     }
