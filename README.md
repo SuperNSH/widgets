@@ -22,7 +22,7 @@ In the app's directory:
 nsh add nsh-widgets
 ```
 
-Needs NSH 0.11.1 or later. The TSX imports are `nsh-widgets`, `nsh-widgets/base` and `nsh-widgets/kit`.
+Needs NSH 0.12.0 or later. The TSX imports are `nsh-widgets`, `nsh-widgets/base` and `nsh-widgets/kit`.
 
 The `nsh-widgets` command builds the extensions and the per-app Android library:
 
@@ -194,7 +194,7 @@ Nothing here builds on a developer's machine. Compile, test and package in CI, a
 
 ## Requirements
 
-- NSH 0.11.1 or later, with `ios.extensions`, `macos.extensions` and `android.libraries` support.
+- NSH 0.12.0 or later, with `ios.extensions`, `macos.extensions` and `android.libraries` support.
 - For Apple targets: macOS with Xcode 26 or later, including `appintentsmetadataprocessor`.
 - For Windows: Windows, to build `nsh-widgets-host.exe` into the app; `nsh-widgets msix` also needs the Windows SDK, and the PC the Windows App Runtime 2.
 - KDE Plasma 5 or 6 with `kpackagetool5` or `kpackagetool6`, GNOME Shell 45 to 51, Cinnamon 6, or GJS with GTK 3 and gtk-layer-shell on Wayland. Each host needs the `nsh-widgets` binary on the machine it runs on.
